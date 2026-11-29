@@ -40,3 +40,44 @@ reports acquired from HKEXnews. The interim report included a 2,133-byte source
 stream whose zlib trailer was incomplete. Recovery used its fully completed raw
 body and kept the source checksum unverified. No synthetic PDF or test suite was
 used for this change.
+
+## Saved graphics states and font decoding
+
+The local `moon.work` selects the adjacent `../pdflite` source module (published
+0.3.6 with the repair documented in `SOURCE_PROVENANCE.md`). Its Markdown
+readers restore the text font when `Q` restores a saved `q` graphics state. The
+positioned reader also restores font size and leading alongside its existing
+transformation matrix. Text matrices are not graphics-state parameters and are
+not restored by `Q`.
+
+Keep MoonLeaf and the repaired pdflite repository as sibling directories. Run
+`moon build cmd/preview --target native --release` from MoonLeaf to rebuild the
+native extractor. If an outer MoonSuite `moon.work` includes MoonLeaf, include
+the repaired pdflite module in that same outer workspace too; the nested
+MoonLeaf workspace does not override its parent's dependency resolution.
+
+For a fresh checkout, run these commands from the MoonLeaf repository (the
+private dependency requires access to `vectie/pdflite`):
+
+```sh
+git clone --branch codex/pdf-text-state git@github.com:vectie/pdflite.git ../pdflite
+git -C ../pdflite checkout 9023c32378ac49745a2fad81749461138b284b02
+moon build cmd/preview --target native --release
+```
+
+If `../pdflite` already exists, fetch the same branch and select that commit
+there instead of cloning over it; preserve any local work first. The pinned
+commit contains the graphics-state fix after the separate published-source
+baseline commit `5b8dfad`.
+
+This fixes valid official 510310 ETF reports whose page content temporarily
+selects a Chinese Identity-H font, then restores a WinAnsi font through `Q`.
+The previous reader incorrectly retained the Chinese decoder for subsequent
+ASCII text and failed with `BadText`. Character decoding remains strict and
+source bytes are unchanged.
+
+The actual source documents are the SSE-hosted 510310 2025 annual report
+(`2026-03-31/510310_20260331_K996.pdf`), 2026 interim report
+(`2026-08-31/510310_20260831_6DXN.pdf`) and 2024 annual report
+(`2025-03-31/510310_20250331_2FYG.pdf`). Their complete bounded extraction
+receipts are recorded by MoonFish's national-team holder import.
