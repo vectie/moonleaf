@@ -31,9 +31,9 @@ substring matching or case folding occur. Tables are discovered only through
 worksheet `tableParts` and internal exact-type relationships, in workbook sheet
 and table-reference order. Unreferenced package parts are not treated as tables.
 Both transitional and strict OOXML table relationship types are recognized.
-Recognized internal chartsheets in the workbook sheet list are skipped; their
+Recognized internal chartsheets in the workbook sheet list are skipped. Their
 chart content is not inspected or imported.
-Discovery reads definitions, not data cells; it does not guarantee export will
+Discovery reads definitions, not data cells. It does not guarantee export will
 succeed. A workbook without Excel Tables returns an empty list.
 
 The retained `kit/xlsx-named-table/orders.xlsx` has synthetic business data,
@@ -43,7 +43,7 @@ active orders and sorts by amount. It returns IDs `003`, `001` from original
 worksheet rows 6 and 4. The totals row is excluded. Other examples include a
 second worksheet Table and a headerless Table on a hidden sheet.
 `orders-with-chartsheet.xlsx` is an openpyxl 3.1.5-saved variant with an unrelated
-Cost chart chartsheet; it produces the same selected Table dataset.
+Cost chart chartsheet. It produces the same selected Table dataset.
 
 ## Selection and value semantics
 
@@ -51,7 +51,7 @@ Cost chart chartsheet; it produces the same selected Table dataset.
   definition is resolved afresh on the next invocation. It is not bound to an
   earlier inspection: compare the reported source SHA-256 when reviewing runs.
 - Zero or one header row and zero or one totals row are supported. Absent
-  `headerRowCount` defaults to one; absent `totalsRowCount` defaults to zero.
+  `headerRowCount` defaults to one. Absent `totalsRowCount` defaults to zero.
   `totalsRowShown` is not used to guess a physical totals row.
 - Column order/names come from `tableColumns`. With a header row, the actual
   worksheet header cells must be the same unique nonempty text names in order.
@@ -63,8 +63,8 @@ Cost chart chartsheet; it produces the same selected Table dataset.
   state, styles, number formats and refresh connections are not applied.
 - Selected data formulas, calculated-column metadata, errors, unsupported cell
   types and intersecting merged/formula-result ranges are refused. Formula
-  caches are never accepted as fresh calculations. Local worksheet Tables only;
-  query/XML table types and explicit external connection IDs are refused.
+  caches are never accepted as fresh calculations. Local worksheet Tables only.
+  Query/XML table types and explicit external connection IDs are refused.
 - Ordinary text, finite numeric tokens, Boolean values and missing cells use
   the existing [range-import semantics](XLSX_TABLES.md). Dates remain numeric
   serials, rich text is flattened, and leading-zero/formula-looking text stays
@@ -72,7 +72,7 @@ Cost chart chartsheet; it produces the same selected Table dataset.
 
 Missing parts, repeated references, ambiguous exact table/worksheet names,
 missing/external/wrong-type table relationships, invalid ranges, inconsistent
-counts, repeated column IDs/names and header disagreement fail rather than
+counts, repeated column IDs/names and header disagreement fail instead of
 choosing a guessed rectangle. Malformed definitions elsewhere in the workbook
 may refuse discovery/import. This is bounded table discovery, not complete OOXML
 validation or a general hostile-document sandbox.
@@ -91,7 +91,7 @@ let copy_bytes = result.table.export_xlsx()
 definition, original worksheet row numbers, and warnings. `NamedTable` includes
 its source worksheet and exact part path, full reference, optional import
 reference, columns and row counts. The import reference includes a header when
-present and excludes totals; it is absent for a headerless totals-only table.
+present and excludes totals. It is absent for a headerless totals-only table.
 These APIs consume an already opened OPC package. The caller owns archive policy
 and all file effects. No input package mutation occurs.
 
@@ -101,20 +101,20 @@ On success, the CLI prints one JSON report on stdout with source and output
 SHA-256 values, query SHA-256 (or null), definition, input/matched/output counts,
 selected column names, original worksheet rows in output order, warnings and
 `readback_equal: true`. It prints errors on stderr and exits nonzero. Retain the
-report with the dataset and original source. Hashes identify observed bytes;
-they do not establish business truth or completeness of an upstream export.
+report with the dataset and original source. Hashes identify observed bytes.
+They do not establish business truth or completeness of an upstream export.
 
 All selection, query and serialization finish before writing. The destination
 must be fresh: exclusive creation refuses an existing file, directory, symlink,
 hardlink or the source itself. The new file is mode 0600 and its readback must
 match serialized bytes before success. A write/readback failure can leave an
-unverified file; it is retained, and retry requires another fresh destination.
+unverified file. It is retained, and retry requires another fresh destination.
 Readback equality is not an Office visual-fidelity or client-delivery claim.
 
 CSV loses types/empty-cell distinctions and keeps formula-looking text without
-neutralization; spreadsheet applications may interpret it. Prefer typed XLSX
+neutralization. Spreadsheet applications may interpret it. Prefer typed XLSX
 when preserving literal text matters. JSON omits missing fields and may normalize
-numbers; an empty array cannot retain column schema. XLSX is a new plain single
+numbers. An empty array cannot retain column schema. XLSX is a new plain single
 sheet, without source Table definitions, formulas, styles or unrelated parts.
 An extracted dataset is not a preserved client-copy workbook.
 
@@ -123,7 +123,7 @@ An extracted dataset is not a preserved client-copy workbook.
 At most 256 table definitions, 128 columns per table, 10,000 data rows and 100,000
 selected positions excluding totals are supported. Column names and table names
 are at most 255 UTF-16 units. The existing 4,000,000 text-unit range-import bound
-and tighter query/export bounds apply; a valid import can still fail export.
+and tighter query/export bounds apply. A valid import can still fail export.
 These are in-memory operations, not a streaming/performance SLA.
 
 The CLI reads regular files only, at most 8 MiB for a workbook and 65,536 bytes

@@ -20,14 +20,14 @@ candidate tables in actual presentation order, then XML shape-tree order.
 Ordinary tables in groups and hidden slides are included. Candidates identify
 `id`, `slide_number`, exact OPC `part`, `shape_id`, `hidden_slide`, `rows`,
 `columns`, `first_row`, and `refusal`. A refused candidate has zero rows/columns
-and an empty first row; those zeroes are not an assertion that the source table
+and an empty first row. Those zeroes are not an assertion that the source table
 is empty. A merged table does not prevent a later supported table's intake.
 Invalid archive/XML, unsupported root namespaces, rebound standard prefixes or
 invalid slide relationships fail the discovery as a whole.
 
 IDs such as `slide:1/table:2` mean one-based presentation position and table
 ordinal within the supported shape tree, not slide filename or visual order.
-Shape IDs can repeat across slides; the exact source digest, part and table ID
+Shape IDs can repeat across slides. The exact source digest, part and table ID
 are the selection identity. IDs are not persistent edit targets. Reinspect after
 any source byte changes.
 
@@ -44,7 +44,7 @@ The selection JSON requires exactly four properties:
 
 `first_row` uses the first physical row as exact unique nonempty column names.
 Alternatively, `"header": ["id", "supplier", "amount", "notes"]` retains every
-physical row as data with those supplied column names. Width must match; headers
+physical row as data with those supplied column names. Width must match. Headers
 are never trimmed, renamed or deduplicated. Whitespace-only names are nonempty.
 Header-only tables validly produce zero data rows. Provide unique JSON properties:
 the existing JSON parser resolves duplicate properties to the final value.
@@ -59,7 +59,7 @@ and 001 at physical table rows [4,2], with exact text and blank lines retained.
 The JSON success report is `moonleaf.pptx-table-export.v1`. It includes source
 and output SHA-256, selection/query, format, row counts, columns, physical
 `table_rows` in output order, slide number/part/shape ID/hidden flag, readback
-result and limitations. Keep it with the original and output; digests identify
+result and limitations. Keep it with the original and output. Digests identify
 bytes, not authorship, factual truth, permission to share or customer acceptance.
 
 ## Text subset and discovery boundaries
@@ -93,17 +93,17 @@ bytes, not authorship, factual truth, permission to share or customer acceptance
 ## Outputs and host boundary
 
 CSV is fully quoted, but spreadsheet applications may still interpret formula-
-looking text. XLSX uses explicit inline-string cells and no source formulas;
-it creates a new simple `JSON data` sheet rather than copying source formatting,
-package parts, hyperlinks or other slides. JSON preserves strings and empties;
-a zero-row JSON array loses schema, which stays in the report.
+looking text. XLSX uses explicit inline-string cells and no source formulas.
+It creates a new simple `JSON data` sheet instead of copying source formatting,
+package parts, hyperlinks or other slides. JSON preserves strings and empties.
+A zero-row JSON array loses schema, which stays in the report.
 
 The Node adapter reads a regular file snapshot. It never opens the source for
 writing and does not lock it against concurrent changes. All validation/query/
 serialization completes before an exclusive mode-0600 `wx` create. Existing
 files, source path, hardlinks, symlinks and directories are refused. Output bytes
 are read back and compared before a success report. Failed writes/readbacks can
-leave partial or unverified fresh files; no automatic deletion/overwrite occurs.
+leave partial or unverified fresh files. No automatic deletion/overwrite occurs.
 Inspect the error and retry at a fresh destination. Hosts own original retention,
 permissions, destination conflicts and delivery/sharing decisions. This workflow
 adds no save-as-copy, print-ready, visual-acceptance or MoonDesk UI qualification.
@@ -123,8 +123,8 @@ let output = queried.table.export_xlsx()
 ```
 
 Library callers bind IDs to their source identity and open under an appropriate
-OPC archive policy. APIs have no file/network effects and return owned arrays;
-mutating the returned data cannot change the source package.
+OPC archive policy. APIs have no file/network effects and return owned arrays.
+Mutating the returned data cannot change the source package.
 
 ## Bounds and evidence
 
@@ -133,15 +133,15 @@ Per table: 1000 physical rows, 128 columns, 100000 cells and 2000000 UTF-16 text
 units. Accepted tables together may contain at most 100000 cells and 2000000
 text units. Imported headers plus data also have a 2000000-unit cap. OPC/XML
 parser bounds apply earlier. The CLI source is at most 8 MiB, selection/query
-files at most 64 KiB; package entries at most 8 MiB compressed/uncompressed and
+files at most 64 KiB. Package entries at most 8 MiB compressed/uncompressed and
 16 MiB total expanded bytes. XLSX export has its own existing 100000-cell and
-2000000-text-unit ceilings, including generated headers. Everything is in memory;
-no streaming or performance SLA is claimed.
+2000000-text-unit ceilings, including generated headers. Everything is in memory.
+No streaming or performance SLA is claimed.
 
 `jsontable/pptx_test.mbt` tests focused library behavior on JS/native.
 `tests/pptx_table_cli.py /absolute/build /fresh/evidence` invokes the real Node
 CLI and independently inspects retained python-pptx 1.0.2-produced source XML,
 relationship order and CSV/JSON/XLSX results. The synthetic business data and
-producer generator are committed; tests use the retained bytes without requiring
+producer generator are committed. Tests use the retained bytes without requiring
 python-pptx installation or regeneration. No PowerPoint visual rendering,
 production host behavior or cumulative historical runtime qualification is claimed.

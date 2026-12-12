@@ -19,7 +19,7 @@ Recovery considers non-image streams with a single Flate filter and no predictor
 It requires a valid zlib header, no preset dictionary, a fully completed raw
 DEFLATE body, at most four remaining trailer bytes, and bounded output. An
 incomplete or malformed raw body still fails extraction. Each recovered stream is
-limited to 8 MiB; total recovered stream output is limited to 32 MiB.
+limited to 8 MiB. Total recovered stream output is limited to 32 MiB.
 
 The decoder does not manufacture a checksum or claim source verification. The
 receipt records `source_zlib_checksum_unverified`, the original object number,

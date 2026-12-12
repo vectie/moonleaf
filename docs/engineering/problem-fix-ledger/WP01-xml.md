@@ -5,11 +5,11 @@
 An attempted prefix-tolerant lexical QName model added expanded-name fields to the public legacy
 `Element` and `Attribute` records. That was incompatible with existing record literals
 throughout the repository. The compiler reported incompatible-record and missing-field
-errors; an intermediate duplicate-attribute check also referenced an unbound `aname`.
+errors. An intermediate duplicate-attribute check also referenced an unbound `aname`.
 
 ## Fix
 
-WP01 retains the legacy lexical tree (`name`, `attributes`, and `children`) and ordinary-input behavior of the existing `parse` API. This is the legacy representation and compatibility boundary; default `parse` intentionally adds finite resource limits and rejects DTDs and general entities. Namespace declarations (`xmlns` and `xmlns:*`) remain ordinary
+WP01 retains the legacy lexical tree (`name`, `attributes`, and `children`) and ordinary-input behavior of the existing `parse` API. This is the legacy representation and compatibility boundary. Default `parse` intentionally adds finite resource limits and rejects DTDs and general entities. Namespace declarations (`xmlns` and `xmlns:*`) remain ordinary
 attributes so parse/serialize retains bindings and prefixes. Public expanded-name,
 QName, namespaced-node APIs and misleading URI lookup methods are deliberately not
 shipped. Lexical QNames tolerate prefixes, but namespace bindings are explicitly not validated. The established exact mismatch diagnostic is `mismatched closing element name`, without angle brackets.

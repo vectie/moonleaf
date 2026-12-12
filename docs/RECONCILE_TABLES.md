@@ -3,7 +3,7 @@
 Find added accounts, removed inventory records, changed amounts and unchanged
 records between two exports. Reconciliation is a new review dataset, not an
 edit, merge or approval of either input. The existing lookup enriches records
-from a reference table; this workflow compares both complete snapshots and
+from a reference table. This workflow compares both complete snapshots and
 retains before/after values and row references.
 
 ## File workflow
@@ -18,7 +18,7 @@ node _build/js/debug/build/cmd/reconcile/reconcile.js all json '["account","regi
 Choose `all` or `changes`, output `csv`, `json` or `xlsx`, a JSON array of key
 column names, then BEFORE_FORMAT BEFORE_PATH AFTER_FORMAT AFTER_PATH. Each input
 may independently be `csv`, `tsv`, `json` (object array) or `jsonl`. Explicit UTF-8
-file paths are required; stdin `-` is refused. Quote the key array for your shell.
+file paths are required. Stdin `-` is refused. Quote the key array for your shell.
 Output goes to stdout after full validation and serialization. Failures are
 nonzero with stderr and no partial dataset. Shell redirection may truncate its
 destination before the command starts: use a new copy path and inspect exit
@@ -51,8 +51,8 @@ and JS. It validates both inputs before comparing:
 - Exact identical header sets are required, with unique nonempty names and
   rectangular rows. Reordered headers are aligned by name. Added, removed or
   renamed columns are deliberately refused, even if no rows would be returned.
-  Reconcile schema changes separately rather than treating missing columns as
-  ordinary blanks. A header-only CSV/TSV or manually constructed table works;
+  Reconcile schema changes separately instead of treating missing columns as
+  ordinary blanks. A header-only CSV/TSV or manually constructed table works.
   JSON `[]` lacks a schema and is refused.
 - Keys are one or more unique named columns, with exact nonempty text in every
   component of every row. Keys must be unique within each snapshot. Duplicate,
@@ -68,11 +68,11 @@ and JS. It validates both inputs before comparing:
   CSV/TSV cells are text, so a JSON numeric value and CSV numeric-looking text
   compare as changed. JSON intake retains its existing projection: explicit
   null and nested values become literal text and may equal an actual string
-  with that text. Use explicit string identifier fields; reconciliation cannot
+  with that text. Use explicit string identifier fields. Reconciliation cannot
   recover distinctions already lost during parsing.
 - Formula and error cells anywhere in either input are refused, including when
   `include_unchanged=false`. Formula-looking text stays text. Inputs and their
-  column/row arrays are not mutated; each result array is a new copy.
+  column/row arrays are not mutated. Each result array is a new copy.
 
 Output starts with the key columns in requested order, then `_change`,
 `_before_row`, `_after_row`, followed by paired `before.NAME`, `after.NAME` columns
@@ -89,7 +89,7 @@ not file digests, authenticity or a persistent record identity.
   and supported scalar types. Reimport can change column order and lose
   all-missing columns or an empty-table schema. Numeric serialization follows
   the existing exporter, not a byte-exact numeric-lexeme contract.
-- CSV output is raw quoted data. Quoting protects delimiters and newlines; it
+- CSV output is raw quoted data. Quoting protects delimiters and newlines. It
   does not prevent spreadsheet formula interpretation. For example, the sample
   exports `=1+1` literally. This CLI does not add an apostrophe or offer a
   spreadsheet-safe CSV mode. CSV also collapses missing/empty and loses scalar
@@ -106,7 +106,7 @@ including the header. Paired columns consume this limit, so a 127-column table
 with one key is the widest supported result. With more keys, more input columns
 can fit. Filtered unchanged rows do not consume output rows but all input limits
 and validation still apply. Existing parsers and exporters impose their own
-limits. Files and values are in memory; there is no streaming or arbitrary-file
+limits. Files and values are in memory. There is no streaming or arbitrary-file
 resource guarantee.
 
 Host file permissions, retained originals, source digests, destination conflicts,
