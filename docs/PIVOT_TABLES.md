@@ -32,7 +32,7 @@ CLI arguments are INPUT_FORMAT, SPEC_PATH and OUTPUT_FORMAT. Inputs are UTF-8
 `csv`, `tsv`, `json` (object array), or `jsonl` on stdin. Outputs are `csv`,
 `json`, or `xlsx` on stdout. Change the final argument to `xlsx` for a typed
 spreadsheet copy. The spec comes from a UTF-8 file. Parsing, pivot and export
-finish before stdout is written; failures exit nonzero and report stderr.
+finish before stdout is written. Failures exit nonzero and report stderr.
 Shell redirection can still create/truncate a destination or fail during a
 write. Choose a fresh output path and check the exit status.
 
@@ -46,7 +46,7 @@ both one-based input data rows and the key. Correct the source or choose:
 - `"last"`: retain the last row's value, including an empty value
 
 For an ordered correction feed, `latest-sales.json` and `corrections.csv`
-produce store 001 with Jan 110 and Feb 120; store 002 retains Jan 0. These
+produce store 001 with Jan 110 and Feb 120. Store 002 retains Jan 0. These
 policies use input order, not dates or version fields. No total is calculated.
 If duplicate observations should be summed, first explicitly summarize by
 ID columns plus the key column using `Table::summarize`, then pivot its sum.
@@ -68,7 +68,7 @@ let xlsx = wide.export_xlsx()
 
 `Table::pivot` works with `@jsontable.Table`, including results from the existing
 CSV/TSV/JSON/JSONL intake, XML record mapping, lookups, summaries and unpivot.
-The API is portable; only this CLI uses Node. The result can feed `workbook`
+The API is portable. Only this CLI uses Node. The result can feed `workbook`
 or another table operation directly. No new MoonDesk controls are included.
 
 ## Exact behavior and boundaries
@@ -82,12 +82,12 @@ or another table operation directly. No new MoonDesk controls are included.
 - IDs are grouped by exact scalar type and payload: missing, empty text,
   number, text and boolean stay distinct. Composite keys cannot collide because
   of delimiters. For manually constructed Number cells, `"1"` and `"1.0"` are
-  distinct lexical payloads; existing JSON intake may normalize number text.
+  distinct lexical payloads. Existing JSON intake may normalize number text.
 - Pivot keys must be nonempty text. Missing/empty, numeric, boolean, formula
   and error keys fail instead of being coerced to labels. Whitespace, Unicode,
   punctuation and case remain exact. Optional `prefix` is prepended to every
-  key-derived header; use it to avoid a collision with an ID column. Header
-  collisions fail rather than overwriting data.
+  key-derived header. Use it to avoid a collision with an ID column. Header
+  collisions fail instead of overwriting data.
 - Missing ID values group together. A missing ID and empty text are different
   groups. An absent ID/key combination becomes `Empty`, not zero. An explicitly
   missing selected value and an absent combination both export as missing, but
@@ -96,17 +96,17 @@ or another table operation directly. No new MoonDesk controls are included.
   zero and false. Existing JSON intake maps null and nested objects/arrays to
   literal text. Selected formulas and error cells fail, including discarded
   duplicates under `first`. Formula-looking text remains text. Spreadsheet
-  apps may interpret such text when opening CSV; choose typed XLSX or JSON for
+  apps may interpret such text when opening CSV. Choose typed XLSX or JSON for
   untrusted text. This does not move formulas, recalculate, or edit a workbook.
 - Input tables must be rectangular with unique nonempty headers. The in-memory
   pivot allows at most 10,000 input/output rows, 256 input/output columns and
-  100,000 input cells; the output's 100,000-cell limit includes the header.
+  100,000 input cells. The output's 100,000-cell limit includes the header.
   Widening is checked as keys and groups appear, before dense allocation.
   Existing parsing and export limits also apply. CLI input is read fully before
-  table validation; this is not a streaming or general hostile-input boundary.
+  table validation. This is not a streaming or general hostile-input boundary.
 - Arrays are fresh and input is never changed. Empty input yields selected ID
-  headers and no data rows; no key-derived headers can be inferred. With no IDs
+  headers and no data rows. No key-derived headers can be inferred. With no IDs
   it has no schema. JSON `[]` cannot retain an empty schema. JSON output omits
-  missing properties; an entirely missing column may disappear when reimported.
+  missing properties. An entirely missing column may disappear when reimported.
   CSV merges missing/empty cells and loses scalar types. XLSX preserves the
   supported scalar values, but no Office visual-fidelity claim is made.

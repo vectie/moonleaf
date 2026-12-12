@@ -26,10 +26,10 @@ node /absolute/build/js/debug/build/cmd/xlsx-edit/xlsx-edit.js apply kit/xlsx-ed
 `inspect SOURCE.xlsx SHEET ADDRESS [ADDRESS ...]` accepts 1 to 100 exact uppercase
 canonical A1 addresses in one exact, case-sensitive sheet. It returns source
 SHA-256 and `{sheet,address,text,style_id}` targets under
-`moonleaf.xlsx-text-targets.v1`. All inspected targets must be supported; a single
+`moonleaf.xlsx-text-targets.v1`. All inspected targets must be supported. A single
 refusal returns no partial target list. It does not discover used ranges or
 invent cells. Use an existing preview or workbook to choose coordinates.
-Hidden sheets are included when explicitly named; hidden/filtered rows are not
+Hidden sheets are included when explicitly named. Hidden/filtered rows are not
 excluded. A style ID is an uninterpreted existing identifier, not a visual claim.
 
 `apply SOURCE.xlsx REQUEST.json FRESH_COPY.xlsx` requires precisely these top-level
@@ -49,9 +49,9 @@ fields and exactly four string fields for each edit:
 There must be 1 to 100 distinct sheet/address pairs. All expected values refer to
 the original read snapshot. Repeated targets are errors, not sequential edits.
 No-op entries still validate identity, text and support. An all-no-op batch keeps
-the session revision and original package payloads; save may normalize ZIP bytes.
-Duplicate JSON properties have the existing JSON parser's last-value behavior;
-provide unique property names. Unknown fields, nonstring replacements, stale
+the session revision and original package payloads. Save may normalize ZIP bytes.
+Duplicate JSON properties have the existing JSON parser's last-value behavior.
+Provide unique property names. Unknown fields, nonstring replacements, stale
 source hashes and stale expected values are refused.
 
 All validation and edits complete in memory, then the normal session save reopens
@@ -60,21 +60,21 @@ corrected target and produces the [bounded content comparison](COMPARE_WORKBOOKS
 It exclusively creates a mode-0600 destination with `wx`, reads it back and
 compares the bytes before printing a success report. Existing files, directories,
 source paths, hardlinks and symlinks cannot be overwritten. A failed write or
-readback can leave an unverified fresh file; it is never deleted or overwritten.
+readback can leave an unverified fresh file. It is never deleted or overwritten.
 Inspect that failure and retry to another fresh destination. No success receipt
 is emitted for a failed copy. The source is only opened for reading.
 
 The report `moonleaf.xlsx-text-copy.v1` has `source_sha256`, `copy_sha256`, the
 complete request, requested/changed cell counts, `comparison`, reopen/readback
 results, warnings and session diagnostics. Keep it with the original and copy.
-The source is read as a snapshot, without a filesystem lock; the digest refers
+The source is read as a snapshot, without a filesystem lock. The digest refers
 to those exact bytes, not proof that its path did not later change. Digests do
 not establish authorship, truth, approval, delivery or customer acceptance.
 
 ## Supported text and preservation
 
 - Existing ordinary inline-string or shared-string cells only. A shared-string
-  correction becomes a new inline string; other cells sharing its source string
+  correction becomes a new inline string. Other cells sharing its source string
   remain unchanged. Shared-string parts are not modified or compacted.
 - A selected string must be exactly one plain `t`, with optional `xml:space`.
   Rich runs, phonetic annotations, unknown selected cell children/metadata,
@@ -83,7 +83,7 @@ not establish authorship, truth, approval, delivery or customer acceptance.
 - Text is exact: no trimming, number/Boolean/date conversion or formula inference.
   `001`, empty strings, Unicode, tabs, CR and LF are retained. Worksheet edits
   encode CR as `&#13;` so XML newline normalization preserves standalone CR and
-  CRLF in independent readers; literal `&#13;` text stays literal. A replacement such
+  CRLF in independent readers. Literal `&#13;` text stays literal. A replacement such
   as `=SUM(1,2)` is stored as literal inline text, never as a formula.
 - Numeric, Boolean, error, missing cells and formula cells are refused. A merge
   intersection (including its anchor) or any formula result range intersecting
@@ -94,7 +94,7 @@ not establish authorship, truth, approval, delivery or customer acceptance.
   attribute spelling/order and selected shared-string representation may change.
 - Formula expressions and stored caches are preserved, not recalculated. Changes
   to text precedents can make dependent results stale. Reopen does not establish
-  calculation freshness; tables, charts and pivot caches are not refreshed.
+  calculation freshness. Tables, charts and pivot caches are not refreshed.
 - The existing archive and comparison bounds remain in force. Ambiguous sheet
   names, aliased worksheet parts, coordinates and selected payloads are refused.
   This is not general OOXML namespace/schema validation or a malicious-document
@@ -112,27 +112,27 @@ let changed = session.correct_xlsx_text_cells([
 let verified = changed.save_as_copy()
 ```
 
-`@xlsx.correct_text_cells(archive, edits)` is the package-level API; it returns a
+`@xlsx.correct_text_cells(archive, edits)` is the package-level API. It returns a
 new package after validating the whole request. The session wrapper commits the
 batch as one revision. Neither API accesses a filesystem or binds a SHA-256 by
-itself; the caller must apply an OPC open policy and bind the source identity.
+itself. The caller must apply an OPC open policy and bind the source identity.
 Existing cell editor/session interfaces are unchanged. Worksheet editing now
 preserves decoded CR as character references during serialization.
 
-Each expected/source or replacement string is limited to 32767 UTF-16 units;
-expected-plus-replacement text totals at most 1000000 units per batch. XML-invalid
+Each expected/source or replacement string is limited to 32767 UTF-16 units.
+Expected-plus-replacement text totals at most 1000000 units per batch. XML-invalid
 characters and unpaired surrogates are refused. The CLI uses an 8 MiB source and
 1 MiB JSON request cap, 8 MiB per archive entry and 16 MiB total expanded content.
 Its comparison preflight adds 100 sheets, 100000 explicit cells, 10000 merges and
 4000000 compared text units. Upstream XML/OPC bounds can refuse an input sooner.
-Everything is in memory; no streaming or performance SLA is claimed.
+Everything is in memory. No streaming or performance SLA is claimed.
 
 ## Retained evidence
 
 `kit/xlsx-edit/contacts.xlsx` is an actual XlsxWriter 3.2.9 workbook, with styled
 shared strings, repeated values, rich text, hidden sheet, merges, array formulas
-and explicit synthetic caches. Its producer sets a fixed creation timestamp;
-provenance and a four-cell corrections recipe are committed. Tests consume the
+and explicit synthetic caches. Its producer sets a fixed creation timestamp.
+Provenance and a four-cell corrections recipe are committed. Tests consume the
 retained bytes without installing or regenerating dependencies.
 
 `tests/xlsx_edit_cli.py EXTERNAL_BUILD FRESH_EVIDENCE_DIRECTORY` executes the real

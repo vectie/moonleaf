@@ -13,7 +13,7 @@ cover suffix-spoofed types, external targets, wrong types, unsafe above-root
 targets, and missing relationships/parts.
 
 The audit found that earlier strict-test claims were not backed by exact strict
-positive fixtures; the tests were added and the claim corrected. Exact matching,
+positive fixtures. The tests were added and the claim corrected. Exact matching,
 internal target mode, safe OPC resolution, and part existence are checked at the
 resolution boundary.
 
@@ -31,7 +31,7 @@ cases.
 
 Transforms are read from the schema-local property container, avoiding accidental
 descendant capture. Group horizontal/vertical flips affect computed child bounds
-only; item-local flip is not represented in the scene model. The audit corrected
+only. Item-local flip is not represented in the scene model. The audit corrected
 an earlier claim that flips were represented in scene items. Residual limitations
 are explicit: transform arithmetic can overflow, group-coordinate division can
 truncate, affine/rotation composition is incomplete, and some group resources or
@@ -42,12 +42,12 @@ unsupported content are intentionally omitted.
 The audit found and fixed overstatements concerning a false PNG fixture,
 provenance/originality and no-third-party assertions, strict positive-test
 coverage, and flip representation. The exact PptxGenJS revision and files
-consulted remain unknown; no claim is made about copied code, originality, or the
+consulted remain unknown. No claim is made about copied code, originality, or the
 absence of third-party influence. The repository `NOTICE` carries the canonical
 PptxGenJS MIT notice.
 
-One attempted test record used an ambiguous record literal that did not compile;
-it was replaced with an explicitly typed construction. A proposed unsafe bulk
+One attempted test record used an ambiguous record literal that did not compile.
+It was replaced with an explicitly typed construction. A proposed unsafe bulk
 rewrite was rejected in favor of narrow relationship, content-type, signature,
 and transform changes. Remaining risks include transform overflow/truncation and
 resource/content residuals noted above.

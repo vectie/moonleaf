@@ -3,7 +3,7 @@
 MoonLeaf **0.1.40** adds `vectie/moonleaf/pptx.create(Json) -> FixedArray[Byte]
 raise PptxError`. It creates a new standalone PresentationML package through
 the existing MoonBit OPC/ZIP writer. No JavaScript or Python assembles the
-document; the CLI's existing adapter only reads stdin and writes file bytes.
+document. The CLI's existing adapter only reads stdin and writes file bytes.
 
 ## Input
 
@@ -31,12 +31,12 @@ clinical interpretation, synthetic source content or inferred tool execution.
 - Embedded package parts include a theme, slide master, blank layout, slide
   relationships, core/app metadata and optional notes master/notes slides.
 - Slide title, bullets and presentation footer are native editable text shapes.
-  Each supplied bullet is one paragraph; embedded newlines become text breaks.
+  Each supplied bullet is one paragraph. Embedded newlines become text breaks.
 - Layout uses fixed positions and a deterministic font-size choice: 22pt for
-  up to five bullets, 18pt for six to eight, 14pt for larger lists; titles are
+  up to five bullets, 18pt for six to eight, 14pt for larger lists. Titles are
   32pt. Normal autofit lets office applications wrap/shrink dense text.
 - Chinese and other Unicode text is XML-escaped and UTF-8 encoded. Fonts are
-  Aptos/Arial with Microsoft YaHei for East Asian text; fonts are not embedded
+  Aptos/Arial with Microsoft YaHei for East Asian text. Fonts are not embedded
   and the viewer may substitute installed fonts.
 - Optional speaker notes preserve the caller's full text, including source URLs
   and missing-data explanations. Source notes are not converted into guessed

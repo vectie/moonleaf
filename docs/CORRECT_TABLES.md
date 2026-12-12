@@ -20,7 +20,7 @@ node /absolute/build/js/debug/build/cmd/preview/preview.js /fresh/corrected.xlsx
 ```
 
 Arguments: `csv|tsv|json|jsonl SOURCE RECIPE copy|report csv|json|xlsx`.
-Both input paths must be explicit regular files; stdin is not accepted. Both copy
+Both input paths must be explicit regular files. Stdin is not accepted. Both copy
 and report are fully computed before the selected output is serialized. Invalid
 inputs produce a nonzero exit, stderr diagnostic and no dataset bytes on stdout.
 The library returns `CorrectionResult { table, report }` from
@@ -29,7 +29,7 @@ The library returns `CorrectionResult { table, report }` from
 The adapter reads files and writes stdout only. Use new output destinations: shell
 redirection can truncate an input or existing destination before MoonLeaf starts.
 The host owns permissions, confirmation, destination selection, readback and source
-conflict handling. Report and copy commands read separately; retain source/recipe
+conflict handling. Report and copy commands read separately. Retain source/recipe
 hashes and ensure neither changes between review and export. A matching key/old
 value alone is not a whole-artifact identity check. No verified-copy, customer
 acceptance, print-ready or delivery status is claimed by this command.
@@ -58,35 +58,35 @@ acceptance, print-ready or delivery status is claimed by this command.
   `empty` with no value field. Empty and text `""` are distinct.
 - Number preconditions compare the Table's exact numeric string, not numeric
   equivalence: `"1"` differs from `"1.0"`. JSON/JSONL intake uses the existing
-  parser's normalized representation (for example 12.50 becomes 12.5); inspect
+  parser's normalized representation (for example 12.50 becomes 12.5). Inspect
   the imported table first. CSV/TSV values are always text, even numeric-looking
   cells. An explicitly requested after value may change type.
 - Key columns cannot be edited. Repeating a target cell is refused, including
-  repeated no-op edits; edits are never chained. No-op edits are reported as
+  repeated no-op edits. Edits are never chained. No-op edits are reported as
   `unchanged`. Any late failure refuses the whole batch without mutating input.
 - Missing or unknown fields and unsupported cell types fail. JSON duplicate
-  object keys retain the existing parser's last value; use unique object fields.
+  object keys retain the existing parser's last value. Use unique object fields.
 
 ## Bounds and fidelity
 
 Input table: 1–128 unique nonempty headers, rectangular rows, at most 10,000 data
-rows and 100,000 cells including headers; total header/text/number strings at most
+rows and 100,000 cells including headers. Total header/text/number strings at most
 4,000,000 UTF-16 units. Key components and key-column names at most 4,096 units.
 Recipe: at most 1,048,576 UTF-16 units, 1–1,000 edits. CLI: each regular input file
 at most 8 MiB, source text at most 4,000,000 units before parsing. Reads are whole
-file, not streaming; no hostile-input memory SLA. The input-string bound is not
+file, not streaming. No hostile-input memory SLA. The input-string bound is not
 an output bound: edits can grow the result by the bounded recipe content.
 
 Only Empty, Text, finite Number and Boolean values are accepted. Formula and
-Error cells are refused even when unedited; no calculation occurs. Existing JSON
+Error cells are refused even when unedited. No calculation occurs. Existing JSON
 intake represents null as text `"null"`, nested objects/arrays as compact text and
-absent fields as Empty. Such text may be edited as text; this does not provide
+absent fields as Empty. Such text may be edited as text. This does not provide
 nested JSON editing or preserve original JSON formatting.
 
 CSV loses types and cannot distinguish Empty from empty text. Formula-looking
 CSV strings may be interpreted by spreadsheet software. XLSX uses typed inline
-text for text edits; no formula is created. JSON omits Empty fields and can lose
-all-empty columns or an empty schema; numbers can normalize on serialization and
+text for text edits. No formula is created. JSON omits Empty fields and can lose
+all-empty columns or an empty schema. Numbers can normalize on serialization and
 reopen. Report `before_type`/`after_type` retains the distinction when values are
 blank or omitted, but serialized numeric spelling is not an exact source token
 archive. Retain source and recipe. Exported XLSX is a newly created flat table,
@@ -124,6 +124,6 @@ contains no mapping, but may remain identifiable through other fields.
 
 The [review-sheet round trip](REVIEW_SHEETS.md) exports stable keys plus selected
 editable CSV/TSV columns. Edit values and import the result as this same recipe,
-without writing per-cell JSON. Sorting rows or reordering columns is supported;
-key membership and column scope must stay exact. The fresh-copy adapter preserves
+without writing per-cell JSON. Sorting rows or reordering columns is supported.
+Key membership and column scope must stay exact. The fresh-copy adapter preserves
 all unselected source cells, and the host still owns review and sharing.

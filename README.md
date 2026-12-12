@@ -39,7 +39,7 @@ UI dependency.
 `@moonleaf.open` and `open_session` use a conservative MoonLeaf-owned archive
 policy by default. Explicit `open_with_policy` and `open_session_with_policy`
 variants let a host set stricter per-open limits. ZIP central-directory
-metadata is bounded before extraction; extraction always verifies entry CRCs;
+metadata is bounded before extraction, extraction always verifies entry CRCs,
 and extracted names and sizes must agree with the inspected metadata.
 
 This protects the in-memory ZIP/OPC boundary, not all document semantics.
@@ -80,7 +80,7 @@ chosen. This complements [unpivot](docs/UNPIVOT_TABLES.md) and
 
 [Select a worksheet, rectangle and header policy](docs/XLSX_TABLES.md) to import
 typed scalar values into the same Table pipeline, query them and export a new
-CSV/JSON/XLSX table. Sparse positions and text identifiers are preserved;
+CSV/JSON/XLSX table. Sparse positions and text identifiers are preserved, while
 selected formulas, errors and intersecting merges are refused. Dates remain raw
 serials and the original workbook is never rewritten by extraction.
 
@@ -95,14 +95,14 @@ existing queries and summaries. No values or types are guessed.
 
 [Inspect and select a supported text element](docs/TARGETED_DOCX.md), including
 one repeated paragraph or table-cell value, and write a fresh reopened copy.
-Other occurrences and package parts remain unchanged; the request is tied to the
+Other occurrences and package parts remain unchanged. The request is tied to the
 inspected source digest and exact expected text.
 
 ### Presentation review outlines
 
 `cmd/pptx-outline` exports ordered slide text, ordinary tables and linked speaker
 notes as fresh JSON or Markdown, with the original digest and source references.
-Hidden slides remain visible in the outline; unsupported content is disclosed.
+Hidden slides remain visible in the outline, and unsupported content is disclosed.
 See [the workflow and limits](docs/PRESENTATION_OUTLINE.md).
 
 ## Edit a scoped review sheet
@@ -111,14 +111,14 @@ See [the workflow and limits](docs/PRESENTATION_OUTLINE.md).
 row keys, and import changed cells into the existing typed correction recipe.
 The Python host adapter creates a fresh full-table copy with original row order,
 unselected columns and text-value readback evidence. Reordered review sheets are
-supported; source changes, missing keys and existing destinations are refused.
+supported. Source changes, missing keys and existing destinations are refused.
 
 ## Carry review edits onto a newer export
 
 [Compare original, reviewed and current values](docs/REBASE_REVIEW_EDITS.md),
 resolve conflicting cells explicitly, and create an ordinary proposal bound to
-the current CSV/TSV source. Unrelated current changes and added records survive;
-already-applied edits need no second correction and deleted rows stay absent.
+the current CSV/TSV source. Unrelated current changes and added records survive.
+Already-applied edits need no second correction and deleted rows stay absent.
 
 ## Combine independent reviewed corrections
 

@@ -7,16 +7,16 @@ supplier, inventory and billing exports that have padding instead of delimiters.
 
 Schema v1 has exactly `version`, `skip_lines`, `blank_lines`, and `columns`.
 Each ordered column has exactly a unique nonempty `name`, a positive integer
-`width`, and Boolean `trim`. Widths are adjacent, starting at position 1; the sum
+`width`, and Boolean `trim`. Widths are adjacent, starting at position 1. The sum
 must equal every retained record's width. There is no implicit dropped suffix,
 padding, guessed delimiter, number conversion or formula evaluation. `trim`
 removes edge ASCII spaces only. Values remain text, including `001` and `=1+1`.
 
 `skip_lines` explicitly skips 0–100 physical leading lines. `blank_lines` is
-`skip` (empty or all-space lines) or `reject` (no special skipping; every line
+`skip` (empty or all-space lines) or `reject` (no special skipping, every line
 must meet the exact width, so a full-width all-space record is valid). Both
 leading and blank skipped physical line numbers are returned. A terminal LF is
-not an extra blank record. LF/CRLF are accepted; bare CR, tabs, controls, BOM and
+not an extra blank record. LF/CRLF are accepted. Bare CR, tabs, controls, BOM and
 non-ASCII are refused even in skipped headers. Thus widths are unambiguous ASCII
 positions, not Unicode display widths. No EBCDIC conversion or continuation,
 footer detection, variable record type, or fixed-width writeback is included.
@@ -44,10 +44,10 @@ one used, and the receipt records it. Query sorting/filtering maps output back
 to original physical lines. `-` selects all records.
 
 Existing destinations, including source/schema, are refused by exclusive
-creation. Byte readback follows writing; keep any failed-write file and retry
+creation. Byte readback follows writing. Keep any failed-write file and retry
 a fresh destination. Original input is never rewritten. Prefer XLSX for literal
-strings; CSV applications can reinterpret formula-looking text. Empty JSON is
-`[]`; use receipt columns to retain its schema.
+strings. CSV applications can reinterpret formula-looking text. Empty JSON is
+`[]`. Use receipt columns to retain its schema.
 
 This adds bounded W05 intake, not MoonDesk integration, real-producer acceptance,
 source completeness, original-format fidelity, document-session render

@@ -23,7 +23,7 @@ python3 -B tools/review_sheet.py batch-export csv \
   docs/samples/review-batches/selection.json /fresh/path/assigned-review
 ```
 
-The selection is explicit; no filter language or numeric key coercion is used:
+The selection is explicit. No filter language or numeric key coercion is used:
 
 ```json
 {
@@ -92,7 +92,7 @@ for another assignment.
   their disjoint changes, or resolve overlapping conflicting edits explicitly.
 - If the export changed while people reviewed, prepare against the retained
   original, then [rebase](REBASE_REVIEW_EDITS.md) onto the current export. Ordinary
-  rebase compares edited cells; context is frozen for the original review, not a
+  rebase compares edited cells. Context is frozen for the original review, not a
   promise that the current context still matches. Inspect new context separately
   if it affects whether a correction remains appropriate.
 
@@ -105,13 +105,13 @@ column groups must be disjoint. Combined width is limited by the source's
 128-column maximum. Key and column-name text is limited to 4,096 UTF-16 units.
 
 `row_keys` contains 1–9,999 distinct arrays, one nonempty text value for each
-ordered key column. Keys must exist exactly in the source; `001` and `1` remain
+ordered key column. Keys must exist exactly in the source. `001` and `1` remain
 different. Source keys must be globally unique, including unselected records.
 No keys are inferred from row position, and adding/removing records is excluded.
 
 On import, keep exactly the exported headers and selected key set. Reordering
 is allowed. Changing a context value refuses the whole batch, even if other
-edits are valid; restore context and retry. Empty replacement text, quoted
+edits are valid. Restore context and retry. Empty replacement text, quoted
 commas, tabs, newlines and Unicode remain literal text. An unchanged batch
 requires no copy and creates no empty proposal.
 
@@ -121,7 +121,7 @@ proposal for rebase, or export a new batch from the new source. Existing proposa
 application still independently recomputes the full plan/recipe and checks
 source identity. `batch.json`, `batch-manifest.json` and `edited-batch.txt` are
 retained provenance for human inspection, not authentication or extra apply
-permissions; the existing apply step consumes the ordinary proposal files.
+permissions. The existing apply step consumes the ordinary proposal files.
 
 Regular inputs and manifest files are at most 8 MiB. The reused delimited parser
 limits tables to 2,097,152 UTF-16 units, 10,000 rows including the header and
@@ -130,8 +130,8 @@ ordinary proposal retains its 1,000-changed-cell and 1,048,576-UTF-16-unit recip
 limits. Scope the assignment or reduce the changed cells if those are exceeded.
 
 Directories use mode 0700 and files 0600, subject to a stricter umask. Existing
-paths are never overwritten. Failed writes may leave partial private evidence;
-retain it for diagnosis and retry to fresh paths. Snapshot rechecks do not
+paths are never overwritten. Failed writes may leave partial private evidence.
+Retain it for diagnosis and retry to fresh paths. Snapshot rechecks do not
 provide filesystem locking or authenticated reviewer identity.
 
 ## Evidence and boundaries
@@ -148,7 +148,7 @@ proposals, independent recipe consumption and CSV readback, merge/selection/
 rebase continuation, change budgets and the checked-in example.
 
 MOONLEAF-W04/B08 motivate bounded literal corrections with meaningful reopen
-checks. W06/R02 motivate inspectable changes and retained originals; B12 leaves
+checks. W06/R02 motivate inspectable changes and retained originals. B12 leaves
 permissions, review, destinations and sharing with the host. Assigned-record
 review removes the need to reveal a whole dataset or permit editing explanatory
 context merely to collect a small correction. It does not complete the full
@@ -159,4 +159,4 @@ build, document-session, MoonDesk/MoonProj linkage or provider/hardware executio
 is qualified by these tests. Formula-looking strings may execute in an external
 spreadsheet app. Local hashes and review files do not establish authorization,
 customer acceptance, delivery or payment. R50 remains the last fully verified
-cumulative baseline; R51–55 remain separate.
+cumulative baseline. R51–55 remain separate.

@@ -2,7 +2,7 @@
 
 Replace chosen customer/participant identity columns consistently without dropping
 those columns or losing row correspondence. Repeated exact names receive the
-same sequential token within that column; separate names receive different tokens.
+same sequential token within that column. Separate names receive different tokens.
 Other selected columns can be masked to one literal string. This makes a useful
 sample dataset for discussing repeated-customer patterns without including the
 selected original names/email addresses in the client copy.
@@ -26,12 +26,12 @@ The example is entirely synthetic. Use `tsv` for tab-separated input. Plan creat
 a new private directory (0700) containing `plan.json` and `corrections.json`
 (0600). Existing directories are refused. Standard output summarizes affected
 columns, target/changed cell counts, distinct token counts, source digest and
-capability limitations; it does not contain original cell values.
+capability limitations. It does not contain original cell values.
 
 Review that summary and the exact changes in `corrections.json` locally. The
 recipe contains original values and keys, so it remains sensitive private
 working material. Do not deliver the plan directory, recipe or original with a
-client copy. Only the copy contains the pseudonymized/masked table; no token
+client copy. Only the copy contains the pseudonymized/masked table. No token
 mapping or before-values are embedded in it.
 
 Apply explicitly receives the original, reviewed plan directory and fresh copy
@@ -45,10 +45,10 @@ reports source/copy/recipe digests and `text_values_reopened: true`, with
 `render_verified: false` and explicit limitations.
 
 A failed readback leaves the destination for diagnosis, unverified. Retry to a
-new destination after addressing the failure; the earlier file is not deleted
+new destination after addressing the failure. The earlier file is not deleted
 or overwritten. An incomplete private plan directory after an I/O failure is
-also retained; create a new plan elsewhere. No success receipt is emitted on
-failure. Hashes detect accidental changes; they are not signatures or proof of
+also retained. Create a new plan elsewhere. No success receipt is emitted on
+failure. Hashes detect accidental changes. They are not signatures or proof of
 an authorized reviewer. Review is the caller's decision, not a status the tool
 can infer. A host remains responsible for access, review, destination selection,
 sharing permission, external concurrency and delivery.
@@ -70,7 +70,7 @@ sharing permission, external concurrency and delivery.
 - Keys use 1–32 distinct columns whose values form globally unique, nonempty
   text tuples. Leading zeros, Unicode, whitespace and component boundaries are
   preserved. Key columns cannot be transformed. Choose non-identifying row IDs
-  where appropriate; unchanged keys may identify people.
+  where appropriate. Unchanged keys may identify people.
 - Pseudonyms assign `PREFIX0001`, `PREFIX0002`, etc. in first-occurrence order,
   independently per column. A prefix is 1–32 ASCII letters/digits/hyphens/
   underscores starting with a letter. There is no normalization: `Ada`, `ada`
@@ -78,12 +78,12 @@ sharing permission, external concurrency and delivery.
   may give the same source value a different token.
 - Mask replaces every nonempty cell in that column with the exact `value`.
   The literal may be empty, but must be at most 32,768 UTF-16 units. It is not
-  a regular expression. Empty source cells remain empty in both modes;
-  whitespace-only cells are nonempty. A blank-only selection is refused because
+  a regular expression. Empty source cells remain empty in both modes.
+  Whitespace-only cells are nonempty. A blank-only selection is refused because
   there is no cell-correction recipe to apply.
 - All columns, rows and non-target values are retained. Numeric-looking values
   remain text. Embedded delimiters, quotes, tabs and line breaks survive as
-  values. CSV/TSV output uses quoted fields and CRLF record separators; source
+  values. CSV/TSV output uses quoted fields and CRLF record separators. Source
   quoting, BOM and line-ending bytes are not preserved. UTF-8 is required.
 - Formula-looking strings in unselected columns or masks are preserved literally.
   External spreadsheet applications may execute them as formulas. This workflow
@@ -94,9 +94,9 @@ sharing permission, external concurrency and delivery.
 The private `corrections.json` is the existing strict
 `parse_correction_recipe` / `Table.correct` / `cmd/correct` recipe, containing
 only `key_columns` and typed `edits` with exact original `before` and generated
-`after` text values. Each cell appears once; key columns are never edited.
+`after` text values. Each cell appears once. Key columns are never edited.
 The recipe includes nonempty target cells even if the replacement equals the
-original; those report `unchanged` through the existing correction API.
+original. Those report `unchanged` through the existing correction API.
 
 A host already using the compiled MoonLeaf `cmd/correct` can use that recipe
 without adopting the Python copy adapter:
@@ -107,10 +107,10 @@ node /existing/build/cmd/correct/correct.js csv ORIGINAL.csv /fresh/private-plan
 ```
 
 Use `tsv` in the input-format position for TSV. The existing CLI emits its
-existing CSV/JSON/XLSX forms to stdout; it does not implement the Python adapter's
+existing CSV/JSON/XLSX forms to stdout. It does not implement the Python adapter's
 source digest or exclusive destination checks. The host must perform those checks
 and select safe fresh destinations. Shell redirection can truncate a file before
-the CLI starts. Existing correction rules still apply; see
+the CLI starts. Existing correction rules still apply. See
 [typed table corrections](CORRECT_TABLES.md).
 
 This adds policy-driven whole-column consistent token assignment and masking to
@@ -125,9 +125,9 @@ Each regular input file is at most 8 MiB. The delimited source text is at most
 2,097,152 UTF-16 units, with 1–128 unique nonempty headers, at most 10,000 total
 rows including header, and 100,000 cells. Ragged rows and malformed quotes fail.
 Key strings/names are at most 4,096 units. The generated recipe has 1–1,000 cell
-edits and at most 1,048,576 UTF-16 units, matching the existing correction API;
-this is a small reviewed-sample workflow, not bulk anonymization. Generated copies
-must satisfy the same parser bounds. Whole files are held in memory; no hostile
+edits and at most 1,048,576 UTF-16 units, matching the existing correction API.
+This is a small reviewed-sample workflow, not bulk anonymization. Generated copies
+must satisfy the same parser bounds. Whole files are held in memory. No hostile
 input memory or performance guarantee is claimed.
 
 Run the dependency-free workflow tests:
@@ -151,4 +151,4 @@ hashes and harness logs are retained with the round evidence. This is focused
 core compatibility evidence, not execution of the full MoonLeaf CLI/module,
 MoonBit document sessions, native rendering, MoonDesk UI, Office fidelity,
 print readiness or customer acceptance. PRD B08/W04 and R02/W06 motivate the
-bounded copy workflow; the complete host/deliverable journey is still unqualified.
+bounded copy workflow. The complete host/deliverable journey is still unqualified.

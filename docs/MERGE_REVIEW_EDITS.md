@@ -43,14 +43,14 @@ proposed blank from a side that did not propose any change:
 
 - `left_only`: use `left` by default
 - `right_only`: use `right` by default
-- `agreed`: both propose exactly the same text; use `left` by default, once
-- `conflict`: the proposed texts disagree; the decision is blank
+- `agreed`: both propose exactly the same text. Use `left` by default, once
+- `conflict`: the proposed texts disagree. The decision is blank
 
 Only true conflicts require a fresh choice. Inspect all rows and change only
 `decision` to exactly `left`, `right` or `original`. A selected side must have a
 proposal for that cell. `original` retains the source text and can reject any
 change, including an agreed or one-sided edit. Every blank must be resolved.
-New text cannot be typed into this sheet; propose it using a new review sheet.
+New text cannot be typed into this sheet. Propose it using a new review sheet.
 
 For the example only, the committed decisions choose the right-hand `held` value
 for Bo and keep the other defaults. Reproduce that explicit choice, freeze the
@@ -78,14 +78,14 @@ merge review/proposal with a fresh destination.
 
 You can pass the merged proposal to [selective review](SELECT_REVIEW_EDITS.md)
 to accept/reject a subset before application, or use it as one parent of another
-merge against the same source. There are exactly two parents per merge; this
+merge against the same source. There are exactly two parents per merge. This
 workflow does not infer consensus, authority or precedence among reviewers.
 
 ## Matching, choices and recovery
 
 Keys compare exact text tuples without trimming, number conversion or Unicode
 normalization. The ordered key-column list must match across parents. Editable
-column sets can differ; their union follows the source header order. Proposed
+column sets can differ. Their union follows the source header order. Proposed
 changes are emitted in source row order then source column order. Identical
 parents are allowed and their edits appear once.
 
@@ -97,7 +97,7 @@ proposal is recomputed through the existing review-sheet validation, so a
 mismatched source or changed parent recipe is rejected before publishing output.
 
 Choosing `original` for every changed cell creates only `merge.json` and the
-frozen decisions, with `no_changes_no_copy_needed`; no correction proposal or
+frozen decisions, with `no_changes_no_copy_needed`. No correction proposal or
 copy is created. To use a proposed value later, prepare another merge in a new
 directory. If the source drifts before ordinary apply, it remains a source
 conflict. Ordinary apply's existing destination refusal, recipe recomputation,
@@ -114,14 +114,14 @@ preparation fails before creating its output directory.
 
 New directories use mode 0700 and files 0600, subject to a more restrictive umask.
 Existing paths are never overwritten. Failed writes may leave partial private
-outputs; retain them for diagnosis and retry to a fresh destination. Input
+outputs. Retain them for diagnosis and retry to a fresh destination. Input
 checks observe snapshots and do not implement filesystem locks.
 
 ## Limits and verification
 
 All original/edited values, keys, recipes and review files may contain private
 information. The final copy retains unselected source fields. Scope selection
-is not redaction; inspect and authorize sharing separately. Hashes and local
+is not redaction. Inspect and authorize sharing separately. Hashes and local
 choices do not authenticate reviewers or establish approval, delivery, customer
 acceptance or payment. CSV/TSV formula-looking strings remain literal here but
 may execute if opened by an external spreadsheet app.
@@ -142,6 +142,6 @@ MOONLEAF-W04/B08 and W06/R02 motivate reviewable literal edits and retained-sour
 copies. B12 leaves source retention, review, permissions, destinations and sharing
 authority with the host. This Python host adapter does not execute MoonBit,
 document sessions, rendering, Office applications, XLSX output or MoonDesk/
-MoonProj linkage; the full reviewed-client-copy journey remains unqualified.
+MoonProj linkage. The full reviewed-client-copy journey remains unqualified.
 No dependencies, network or Moon commands are needed. R50 remains the last
-fully verified cumulative baseline; R51–55 remain separate.
+fully verified cumulative baseline. R51–55 remain separate.

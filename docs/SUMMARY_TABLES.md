@@ -3,7 +3,7 @@
 Answer questions such as “How many orders and how much revenue did each region
 and product generate?” without writing formulas or changing an imported file.
 MoonLeaf now produces a reusable, long-form summary table from CSV, TSV, JSON or
-JSON Lines. This is a library and Node CLI workflow; it does not add a MoonDesk UI.
+JSON Lines. This is a library and Node CLI workflow. It does not add a MoonDesk UI.
 
 ## Run the CLI on a file
 
@@ -19,7 +19,7 @@ The usual default output directory is `_build`. If using `--target-dir`, replace
 commands used for verification.
 
 Arguments are INPUT_FORMAT, SPEC_PATH, OUTPUT_FORMAT, in that order. Input comes
-from stdin; results go to stdout. INPUT_FORMAT is `csv`, `tsv`, `json` (object
+from stdin. Results go to stdout. INPUT_FORMAT is `csv`, `tsv`, `json` (object
 array), or `jsonl`. OUTPUT_FORMAT is `csv` or `json`. No source is written. Shell
 redirection controls the destination and can overwrite an existing file, so pick
 a new output path. On an error, the CLI exits nonzero and writes an error to stderr,
@@ -41,7 +41,7 @@ A saved spec can be reused on the next export with the same column names:
 The included sales sample yields East/Tea: 3 orders, revenue 160, average 80.
 One order has a blank amount, so it counts as an order but not in the average.
 East/Coffee has one order, sum zero and no average. JSON represents that missing
-average as `null`; CSV leaves it blank. The five groups retain first-seen order.
+average as `null`. CSV leaves it blank. The five groups retain first-seen order.
 `grand-total.json` uses `"group_by": []` to summarize all eight orders in one row.
 Change grouping and measure names to explore the same input from another angle.
 
@@ -66,7 +66,7 @@ The result is a fresh `Table`, with group columns first and named measures next.
 Existing workbook preview, CSV and typed XLSX export work on it. Grouping can also
 follow `Table::lookup` to summarize orders by enriched customer metadata. No
 source or spec arrays are modified. A summary can itself be summarized to add
-subtotals; sum the counts and sums rather than averaging averages with unequal
+subtotals. Sum the counts and sums instead of averaging averages with unequal
 sample sizes.
 
 ## Rules that affect results
@@ -75,17 +75,17 @@ sample sizes.
   stay text on import. Only explicitly selected numeric measure columns are parsed.
 - Text keys use exact case and whitespace. `001`, `1`, ` A ` and `A` are distinct.
   Missing, empty text, number and boolean keys are distinct types. Numeric keys
-  use their finite double-precision value (`1` and `1.0` share a group); the first
+  use their finite double-precision value (`1` and `1.0` share a group). The first
   spelling is retained in the result. Keep large identifiers as text strings.
 - Count counts every row. Sum and mean ignore missing cells and text empty after
   ASCII space/tab/newline trimming. Mean divides by the number of nonblank numeric
-  cells, independently for each measure. Sum of no numeric values is zero; mean
+  cells, independently for each measure. Sum of no numeric values is zero. Mean
   of no numeric values is blank.
 - Numeric text uses finite JSON number syntax, including negatives, decimal
   fractions and scientific notation, with optional surrounding ASCII whitespace.
   Currency symbols, thousands separators, leading `+`, leading zeros, booleans,
   `null`, `NaN`, infinity and formula cells are errors. Errors name the one-based
-  data row and source column; overflow names the output measure. Data row 1 is
+  data row and source column. Overflow names the output measure. Data row 1 is
   immediately after a CSV/TSV header. JSONL row numbers count parsed objects.
 - Arithmetic uses double precision with compensated summation, not exact decimal
   accounting. Values beyond exact double precision may round, and overflowing
@@ -93,14 +93,14 @@ sample sizes.
   currency/date coercion or locale inference occurs.
 - Group and measure names must exist and output names must be unique/nonempty.
   At least one measure is required. Empty input with group columns returns no
-  rows; empty input with no group columns returns one grand-total row.
+  rows. Empty input with no group columns returns one grand-total row.
 - The existing JSON parser projects JSON null and nested objects/arrays to text.
   Such values are not numeric blanks. Use missing/empty fields for absent measures.
   JSON export preserves Table text/number/boolean types and writes empty cells as
-  null; it refuses formula/error cells. Reimporting its nulls follows that older
+  null. It refuses formula/error cells. Reimporting its nulls follows that older
   projection, so JSON export is an interchange format, not a lossless Table codec.
 - CSV export preserves cell text and quotes every field. Spreadsheet applications
-  may interpret formula-like text; prefer typed XLSX or JSON for untrusted text.
+  may interpret formula-like text. Prefer typed XLSX or JSON for untrusted text.
 
 ## Scope and limits
 
@@ -118,5 +118,5 @@ fidelity, performance at database scale, or an accounting-grade decimal model.
 Mapped [XML records](XML_RECORDS.md) also produce a Table directly. The XML CLI's
 JSON export omits missing fields, so it can feed this summary CLI without changing
 missing numeric values into literal `null` text. For library export, opt into
-`export_json(omit_empty=true)`; keep the original column list when every value in a
+`export_json(omit_empty=true)`. Keep the original column list when every value in a
 column is missing or there are no rows.

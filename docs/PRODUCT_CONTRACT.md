@@ -75,7 +75,7 @@ All public opens use conservative `ArchivePolicy` defaults. MoonLeaf preflights
 central-directory metadata, rejects policy/path/alias violations, enables
 per-entry CRC verification during extraction, and checks extracted names and
 sizes against the preflight view. Hosts can pass stricter policies through
-`open_with_policy` and `open_session_with_policy`; a session retains that policy
+`open_with_policy` and `open_session_with_policy`. A session retains that policy
 for its verified save/reopen step.
 
 This is an in-memory ZIP/OPC resource and integrity boundary, not a general
@@ -91,11 +91,11 @@ products.
 MoonDesk owns file access, user confirmation, conflict handling and save
 destination. MoonLeaf returns neutral scenes, diagnostics, capabilities and
 verified copies. A host that requires print-ready DOCX pagination must accept
-only a typed `moonleaf.render-evidence.v1` receipt from the MoonLeaf renderer;
-another office engine is not an interchangeable implementation. Until
+only a typed `moonleaf.render-evidence.v1` receipt from the MoonLeaf renderer.
+Another office engine is not an interchangeable implementation. Until
 MoonLeaf's supported layout/font/PDF profile covers a document, this capability
-is fail-closed rather than delegated. Its native PDF implementation now exists;
-production qualification still requires genuine fonts and real visual acceptance.
+is fail-closed and never delegated. Its native PDF implementation now exists.
+Production qualification still requires genuine fonts and real visual acceptance.
 
 ## Verification
 

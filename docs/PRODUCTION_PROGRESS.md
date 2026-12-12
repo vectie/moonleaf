@@ -4,35 +4,35 @@ This ledger records reproduced XML/OPC defects, fixes, verification, and remaini
 
 The prior broad milestone passed 93/93 tests on each of wasm, wasm-gc,
 JavaScript, and native (372 executions). The current archive-policy slice uses
-proportional verification: all-target check has zero errors; 12 focused OPC
-tests plus one root-policy test pass on every target (52 executions); and
+proportional verification: all-target check has zero errors. 12 focused OPC
+tests plus one root-policy test pass on every target (52 executions), and
 `moon info`, formatting, and diff checks pass. The broad format suite was not
 repeated for this bounded change. `DocumentSession` root parity uses synthetic,
 in-memory, minimally realistic/real-world-shaped DOCX, XLSX, and PPTX OOXML
-packages, not checked-in real Office files; malformed root coverage is DOCX, so
+packages, not checked-in real Office files. Malformed root coverage is DOCX, so
 this milestone does not claim cross-format malformed or warning-bearing unified
 fixtures. Failed-edit tests verify byte equality as well as unchanged revision,
 dirty state, scene, and diagnostics. Defensive-copy tests mutate nested scene
 values, push an entry onto a returned diagnostics array, and mutate
-`VerifiedDocumentCopy::bytes()`; they do not mutate nested diagnostic data; they
+`VerifiedDocumentCopy::bytes()`. They do not mutate nested diagnostic data. They
 do not cover `@opc` `Package::part`, because `Package` and `Part` are public
 mutable values.
 
-WP06 XLSX relationship/type/OPC hardening is complete. Public `xlsx.read` now shares inspect's exact official transitional+purl relationship policy (external exclusion, relocation, duplicate-authority rejection, and declared-target failure), and OPC rejects both relative and leading-slash above-root traversal. Final matrix evidence is green: every native/wasm/wasm-gc/js check exits 0 with exactly 73 warning diagnostics; XLSX passes 32/32 per target (128 focused target-test executions); and the full repository passes 51/51 per target (204 full target-test executions). `moon info` recreated EOF-only blank lines in generated interfaces; after reviewing its semantic output, the six unrelated generated interfaces were restored to branch baseline and only the XLSX interface EOF blank line was removed. It was intentionally not rerun after that cleanup because it would recreate the known whitespace defect.
+WP06 XLSX relationship/type/OPC hardening is complete. Public `xlsx.read` now shares inspect's exact official transitional+purl relationship policy (external exclusion, relocation, duplicate-authority rejection, and declared-target failure), and OPC rejects both relative and leading-slash above-root traversal. Final matrix evidence is green: every native/wasm/wasm-gc/js check exits 0 with exactly 73 warning diagnostics. XLSX passes 32/32 per target (128 focused target-test executions), and the full repository passes 51/51 per target (204 full target-test executions). `moon info` recreated EOF-only blank lines in generated interfaces. After reviewing its semantic output, the six unrelated generated interfaces were restored to branch baseline and only the XLSX interface EOF blank line was removed. It was intentionally not rerun after that cleanup because it would recreate the known whitespace defect.
 
-Prior checkpoint (not current HEAD): the controller merged the PPTX production-inspection work at commit `8276895`. Gates at that historical checkpoint reported 77 warnings and 79/79 tests per target (316 executions). Current source fixtures and synthetic in-memory rendering/editor-session coverage are present; current status is recorded below. Generated interface changes in that merge were EOF blank-line noise, with no semantic API change.
+Prior checkpoint (not current HEAD): the controller merged the PPTX production-inspection work at commit `8276895`. Gates at that historical checkpoint reported 77 warnings and 79/79 tests per target (316 executions). Current source fixtures and synthetic in-memory rendering/editor-session coverage are present. Current status is recorded below. Generated interface changes in that merge were EOF blank-line noise, with no semantic API change.
 
 Archive security is now owned at the MoonLeaf boundary. Every public OPC,
-viewer, and session open applies a validated per-open `ArchivePolicy`;
-central-directory metadata is bounded before extraction; extraction enables
-CRC verification; and actual entry count, names, and sizes must agree with the
+viewer, and session open applies a validated per-open `ArchivePolicy`.
+Central-directory metadata is bounded before extraction. Extraction enables
+CRC verification, and actual entry count, names, and sizes must agree with the
 preflight view. Hostile fixtures cover CRC corruption, counts, sizes, ratio,
 depth, path length, traversal, aliases, duplicates, and exact-boundary success.
 The dependency's coarser hard limits remain an additional ceiling. This does
 not claim macro, signature, encryption, external-content, or semantic sandbox
 safety.
 
-Session dirty tracking is intentionally conservative. Semantic no-ops remain clean; text replacement returns `self` when `find == replacement` after capability/format validation and before low-level DOCX/PPTX editor dispatch, avoiding lexical XML rewrites for semantic identity. XLSX `replace_text` remains unsupported even when `find == replacement`. The PPTX regression proves entity-coded `A&#66;` renders `AB` while revision stays 0, state stays clean, the scene is unchanged, and saved slide XML bytes remain exact. Edit-away/edit-back remains dirty until save because undo and baseline-equivalence detection are not implemented.
+Session dirty tracking is intentionally conservative. Semantic no-ops remain clean. Text replacement returns `self` when `find == replacement` after capability/format validation and before low-level DOCX/PPTX editor dispatch, avoiding lexical XML rewrites for semantic identity. XLSX `replace_text` remains unsupported even when `find == replacement`. The PPTX regression proves entity-coded `A&#66;` renders `AB` while revision stays 0, state stays clean, the scene is unchanged, and saved slide XML bytes remain exact. Edit-away/edit-back remains dirty until save because undo and baseline-equivalence detection are not implemented.
 
 ## Problem/fix ledger
 
@@ -65,25 +65,25 @@ Session dirty tracking is intentionally conservative. Semantic no-ops remain cle
 
 ## Remaining production gaps
 
-1. Expand the current synthetic fixtures—which already have content types, root and nested relationships, media/custom XML, and unknown vendor parts—with comments, CDATA, entities, broader producer variations, and more per-format save sentinels.
+1. Expand the current synthetic fixtures (which already have content types, root and nested relationships, media/custom XML, and unknown vendor parts) with comments, CDATA, entities, broader producer variations, and more per-format save sentinels.
 2. Add black-box malformed/truncated XML matrices and broaden corrupt
    central-directory cases beyond the implemented hostile ZIP policy suite.
 3. Follow up on the implemented XML limits: explicitly qualify `max_input_utf16` as UTF-16 code units, and add stress and boundary tests for all configured limits.
-4. Add host/process isolation for external resources and active content; the
+4. Add host/process isolation for external resources and active content. The
    implemented archive policy is not a semantic sandbox.
 5. Validate content types, relationship ID uniqueness, relationship root namespace, and internal target existence where format policy requires it.
 6. Define URI handling for fragments, queries, percent encoding, and any other unimplemented URI semantics.
-7. Run and record `moon fmt`, `moon info`, `moon check --target all --warn-list +73`, separate full tests with `moon test --target wasm`, `moon test --target wasm-gc`, `moon test --target js`, and `moon test --target native`, the focused native PPTX regression, and `git diff --check`; aggregate `all` must not be the sole test evidence.
+7. Run and record `moon fmt`, `moon info`, `moon check --target all --warn-list +73`, separate full tests with `moon test --target wasm`, `moon test --target wasm-gc`, `moon test --target js`, and `moon test --target native`, the focused native PPTX regression, and `git diff --check`. Aggregate `all` must not be the sole test evidence.
 
 ## Current checkpoint corrections
 
 The `8276895` paragraph above records a prior checkpoint and is not a statement
 about current HEAD. Source fixtures and editor-session coverage are present.
-The 93/93-per-target result is the prior broad baseline; the current focused
+The 93/93-per-target result is the prior broad baseline. The current focused
 archive-policy result is recorded at the top of this file. The earlier focused
 native PPTX regression proves that identical replacement of entity-coded
 `A&#66;` with rendered `AB` preserves exact slide XML bytes.
 
-The audited hidden-edit regression proves that a DOCX `w:t` edit inside a viewer-ignored top-level `w:sdt` is committed and survives save even when the scene is unchanged. `commit_candidate` now uses candidate `Package` difference; XLSX retains semantic no-ops through its operation-specific exact existing Text-cell precheck.
+The audited hidden-edit regression proves that a DOCX `w:t` edit inside a viewer-ignored top-level `w:sdt` is committed and survives save even when the scene is unchanged. `commit_candidate` now uses candidate `Package` difference. XLSX retains semantic no-ops through its operation-specific exact existing Text-cell precheck.
 
-Evidence boundaries: nested-mutation isolation covers representative XLSX cells, diagnostics, and `VerifiedDocumentCopy::bytes()`, not every nested shape. Failed-edit byte equality is proved for the tested formula-cell prevalidation failure. Exact unknown-part save preservation is currently evidenced for DOCX; shared verification runs for all formats, and per-format sentinel saves remain follow-up work.
+Evidence boundaries: nested-mutation isolation covers representative XLSX cells, diagnostics, and `VerifiedDocumentCopy::bytes()`, not every nested shape. Failed-edit byte equality is proved for the tested formula-cell prevalidation failure. Exact unknown-part save preservation is currently evidenced for DOCX. Shared verification runs for all formats, and per-format sentinel saves remain follow-up work.

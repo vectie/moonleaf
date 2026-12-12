@@ -35,5 +35,5 @@ type owners.
 
 Fixture success establishes parser and preservation behavior only. Malicious
 document isolation, macros, signatures, external resources, and real-producer
-coverage remain separate host and qualification obligations; they must not be
+coverage remain separate host and qualification obligations. They must not be
 inferred from a successful in-memory parse.

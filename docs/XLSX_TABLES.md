@@ -29,7 +29,7 @@ Explicit names must match the width and be unique nonempty strings. In this mode
 every selected row is data. Missing cells, fully blank rows and trailing empty
 positions remain in place. Hidden or filtered rows are included.
 Selection/query JSON uses the existing parser's last-value behavior for duplicate
-object property names; use unique fields. Unknown or missing fields are rejected.
+object property names. Use unique fields. Unknown or missing fields are rejected.
 
 ```sh
 moon build cmd/xlsx-table cmd/preview --target js --frozen --strip -j 1 --target-dir /absolute/build
@@ -49,7 +49,7 @@ Every successful invocation writes a JSON diagnostic report to stderr. It has
 the selection, header policy, input/matched/output row counts, output columns,
 original worksheet row numbers in output order, and extraction warnings. The
 `report` output mode writes the same report to stdout. Do not discard diagnostics
-when displaying results. Row references describe this extraction; they are not a
+when displaying results. Row references describe this extraction. They are not a
 digest or a durable reference after the source changes. Keep the original and its
 hash alongside the selection and query. Separate export invocations read again.
 
@@ -62,8 +62,8 @@ remain outside this adapter.
 
 ## Types and conservative refusals
 
-- Inline/shared/string cells become Text. `001` and literal `=1+1` remain text;
-  Boolean cells remain Boolean; absent positions remain Empty. Empty text and
+- Inline/shared/string cells become Text. `001` and literal `=1+1` remain text.
+  Boolean cells remain Boolean. Absent positions remain Empty. Empty text and
   Empty are distinct. Rich text is flattened by the existing XLSX text reader.
 - Numeric cells retain the exact raw token, accepted only when it is a finite
   JSON number without surrounding whitespace. No numeric-looking text coercion
@@ -71,14 +71,14 @@ remain outside this adapter.
 - Dates and times remain raw numeric serials. No epoch conversion, number format,
   locale, style, display value or leading-zero number format is applied. A styled
   numeric identifier is still numeric, not its visually formatted representation.
-  The report counts selected cells carrying style IDs; styles are not interpreted.
+  The report counts selected cells carrying style IDs. Styles are not interpreted.
 - Any selected formula, including an empty shared-formula follower, is refused.
   A formula's declared result range intersecting the selection is also refused,
   including an array/data-table anchor outside the selected rectangle. Caches
   are not accepted as fresh values. No recalculation occurs.
 - Selected error and unknown cell types (including ISO date type `d`) fail.
   Any intersecting merged range fails, even when its anchor is outside. Duplicate
-  selected coordinates and conflicting selected payloads fail rather than pick
+  selected coordinates and conflicting selected payloads fail instead of picking
   an arbitrary value. Headers are never silently invented.
 - Worksheet coordinates, merge/formula range references, relationship identity
   and structural containers must be unambiguous. Malformed structure outside the
@@ -101,7 +101,7 @@ let bytes = result.table.export_xlsx()
 ```
 
 `XlsxTable` returns `table`, `sheet_name`, numeric `range`, `source_rows` and
-`warnings`. Arrays belong to the new result; mutation cannot change the package.
+`warnings`. Arrays belong to the new result. Mutation cannot change the package.
 `@xlsx.read_range` provides the lower-level dense rectangle, bounds and selected
 styled-cell count. `extract_xlsx` accepts an already opened OPC package: callers
 must apply the existing archive policy during open. No dependencies were added.
@@ -111,21 +111,21 @@ must apply the existing archive policy during open. No dependencies were added.
 Import: at most 128 columns, 10,001 selected rows, 10,000 data rows and 100,000
 selected positions including the first-row header. Headers plus data contain at
 most 4,000,000 UTF-16 units. Library and CLI validate these before returning a
-table. The CLI selection file is limited to 65,536 units; query limits are the
+table. The CLI selection file is limited to 65,536 units. Query limits are the
 existing query contract. Each CLI input file is at most 8 MiB. CLI OPC open uses
-8 MiB per compressed/uncompressed entry and 16 MiB total uncompressed content;
-the existing CRC, path, entry count, compression ratio and XML limits also apply.
-Files and XML are read in memory, not streamed; no production memory SLA is made.
+8 MiB per compressed/uncompressed entry and 16 MiB total uncompressed content.
+The existing CRC, path, entry count, compression ratio and XML limits also apply.
+Files and XML are read in memory, not streamed. No production memory SLA is made.
 
 CSV contains text values and loses types and Empty/empty-text distinctions. It
-does not neutralize spreadsheet formula interpretation; open untrusted CSV as
+does not neutralize spreadsheet formula interpretation. Open untrusted CSV as
 text or use XLSX for literal formula-looking text. JSON omits Empty properties,
-retains Boolean/text types and normalizes numbers; all-empty columns and an empty
+retains Boolean/text types and normalizes numbers. All-empty columns and an empty
 table's schema need the report/original selection. JSON is not a lossless Table
 codec. XLSX is a newly generated single sheet named `JSON data`, with explicit
 typed values and no source styles, charts, links, formulas or unknown parts.
 Its existing export limits are 100,000 cells including the generated header and
-2,000,000 text units; a valid import may exceed an export's tighter limits and
+2,000,000 text units. A valid import may exceed an export's tighter limits and
 fail serialization without output. Query projection/filtering can reduce it.
 
 Tests cover synthetic packages, real CLI bytes, independent parser reopen and
