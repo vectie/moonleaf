@@ -56,7 +56,20 @@ native extractor. If an outer MoonSuite `moon.work` includes MoonLeaf, include
 the repaired pdflite module in that same outer workspace too; the nested
 MoonLeaf workspace does not override its parent's dependency resolution.
 
-For a fresh checkout, run these commands from the MoonLeaf repository (the
+For the local 0.1.54 distribution, verify the supplied checksums, then unpack
+the two source archives into fresh sibling directories named `moonleaf` and
+`pdflite`. Use the MoonSuite-patched 0.3.6 archive for the current compiler.
+It contains the Markdown fix and explicit trait calls needed for packaging.
+
+```sh
+unzip -q vectie-moonleaf-0.1.54.zip -d moonleaf
+unzip -q moonbitlang-pdflite-0.3.6-moonsuite-patched.zip -d pdflite
+moon -C moonleaf test --target js pdf_text
+moon -C moonleaf package
+```
+
+To reproduce the original graphics-state repair before those compiler
+compatibility changes, run these commands from the MoonLeaf repository (the
 private dependency requires access to `vectie/pdflite`):
 
 ```sh

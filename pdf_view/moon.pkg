@@ -1,0 +1,17 @@
+import {
+  "moonbitlang/core/encoding/base64",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/math",
+  "moonbitlang/pdflite" @pdf,
+  "moonbitlang/pdflite/core" @pdfcore,
+  "moonbitlang/pdflite/page",
+  "moonbitlang/pdflite/geometry",
+  "moonbitlang/pdflite/syntax",
+  "moonbitlang/pdflite/content",
+}
+
+supported_targets = "+wasm-gc +js +native +llvm"
+
+import {
+  "moonbitlang/core/encoding/utf8",
+} for "test"

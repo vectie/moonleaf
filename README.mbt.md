@@ -9,12 +9,12 @@ documents and making deliberately small OOXML edits.
 
 | Format | Viewer subset | Lightweight edit |
 | --- | --- | --- |
-| `.docx` | Paragraphs, headings, lists, tables, basic run styles | Exact text replacement inside `w:t` |
+| `.docx` | Paragraphs, headings, lists, tables, styles, embedded pictures, notes and equation structure | Exact text replacement inside `w:t` |
 | `.xlsx` | Sheets, common cell values, formulas, styles, merged ranges | Cell text, bounded row and column edits |
 | `.xls` | Bounded unencrypted BIFF8 scalar worksheets, shared strings and cached numeric formulas | Read only; export selected sheet to CSV |
 | `.csv`, `.tsv` | Bounded UTF-8 tables with quoted fields and line breaks | Parse and serialize tables |
 | `.pptx` | Slide order and size, text, shapes, pictures, transforms | Exact text replacement inside `a:t` |
-| `.pdf` | Bounded text extraction to page-oriented Markdown | None |
+| `.pdf` | Bounded text extraction to page-oriented Markdown and on-demand page display lists | None |
 
 MoonLeaf is not an Office clone. It preserves unrecognized package parts and
 defaults to save-as-copy workflows so unsupported features are not silently
@@ -34,11 +34,15 @@ library.
 - `csv`: bounded delimited-table parsing and workbook projection
 - `docx`, `xlsx`, `pptx`: format readers and conservative editors
 - `pdf_text`: bounded text extraction through `moonbitlang/pdflite`
+- `pdf_view` builds canvas-ready page descriptions with paths, placed text and embedded images
 - root package: filename-based viewer dispatch
 
 ## Public entry points
 
 - `@moonleaf.open` detects the viewer from a filename
+- `@docx.display_document(pkg)` returns a `moonleaf.docx.display.v1` flow view
+- `@pdf_view.open(bytes)` exposes `page_count()` and `display_page(number)` for
+  one-based `moonleaf.pdf.page.v1` views. See the [supported subset](docs/PRODUCT_CONTRACT.md).
 - `@csv.parse(text, delimiter~)` and `Table::serialize()` handle CSV and TSV;
   `@moonleaf.open` projects them into the neutral workbook scene
 - `@csv.Table::insert_columns(at, count)` and `delete_columns(at, count)`

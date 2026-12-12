@@ -13,6 +13,8 @@ pub fn apply_edit_ops(@opc.Package, @json.Json) -> (@opc.Package, @json.Json) ra
 
 pub fn audit_layout_equivalence(@opc.Package, @opc.Package) -> LayoutAudit raise DocxError
 
+pub fn display_document(@opc.Package) -> @json.Json raise DocxError
+
 pub fn document_outline(@opc.Package) -> @json.Json raise DocxError
 
 pub fn edit_body_paragraph(@opc.Package, @json.Json) -> @opc.Package raise DocxError

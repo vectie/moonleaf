@@ -1,5 +1,35 @@
 # Handoff
 
+## MoonDesk preview contracts (2026-12-12)
+
+`@docx.display_document` projects the original OPC package into
+`moonleaf.docx.display.v1`. Keep the source paragraph index on table cells
+and normal paragraphs. Repeated text is common, and matching on prose alone
+can direct a save to another paragraph. Use `display_field` for optional
+properties. The default JSON representation of `Some(0)` is `[0]`, which
+breaks heading levels and CSS measurements in JavaScript. Embedded images
+come only from package relationships. Unknown image types have a visible
+placeholder. The reader exposes cached fields and never evaluates instructions.
+
+`@pdf_view.open` retains a document and `display_page` produces
+`moonleaf.pdf.page.v1` for a one-based page. The preview maintains its own
+graphics state stack including the selected font. It uses pdflite content
+operators independently of the Markdown reader below. Keep CFF glyph paths
+in PDF coordinates until canvas painting. Applying another vertical flip to
+these outlines inverts equations. Leave `systemFonts` set when outlines are
+unavailable so the host can disclose approximate typography.
+
+Identity-H/V TrueType subsets use CIDToGIDMap or the identity mapping to
+choose outlines. Glyph selection from the Unicode fallback can lose accents
+and ligatures. Keep TrueType hint programs and PDF calculator functions
+disabled. Check both inline and external images with and without interpolation.
+Chrome enables smoothing by default, which blurred enlarged pixel diagrams.
+The offline Chrome test now probes the four pixels at either side of the edge.
+
+Run `moon test --target js docx pdf_view` and the MoonDesk integration tests
+after changing either wire format. These scenes support interactive reading.
+They provide no print-ready evidence and must never replace editable sources.
+
 ## PDF extraction: q/Q font state (2026-11-29)
 
 Valid 510310 ETF reports exposed a pdflite 0.3.6 Markdown graphics-state bug:
@@ -27,4 +57,18 @@ The repaired source is published privately at `git@github.com:vectie/pdflite.git
 on branch `codex/pdf-text-state`, pinned to
 `9023c32378ac49745a2fad81749461138b284b02`. Clone it as MoonLeaf's sibling
 `../pdflite`, or fetch and select that commit in an existing clean checkout.
-See `docs/PDF_TEXT_EXTRACTION.md` for the exact fresh-checkout build commands.
+See `docs/PDF_TEXT_EXTRACTION.md` for the fresh-checkout build commands.
+
+## Local package checks (2026-12-12)
+
+The MoonSuite distribution pairs `vectie-moonleaf-0.1.54.zip` with
+`moonbitlang-pdflite-0.3.6-moonsuite-patched.zip`. The second archive adds
+explicit MoonBit trait calls on top of the pinned graphics-state repair.
+`moon package` checks commands and documentation examples across the whole
+workspace, including code outside the viewer build. With Moon 0.1.20261126
+the older implicit calls fail in the font-report command, PostScript and
+outline error formatting and the subsetter example. The patched archive
+retains the upstream module name, version, license and provenance record.
+
+The `pdf_text` regression reads byte 0x80 in two encodings, with and without
+positioning. Run it from every outer workspace to check the selected parser.

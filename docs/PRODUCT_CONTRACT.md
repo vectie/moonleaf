@@ -2,13 +2,13 @@
 
 Class: library/functionality
 Maturity: conservative OOXML alpha
-Last reviewed: 2026-07-31
+Last reviewed: 2026-12-12
 
 ## Outcome
 
-MoonLeaf lets MoonDesk preview DOCX, XLSX and PPTX files and make deliberately
-small, verified edits while preserving unrecognized package parts where
-possible.
+MoonLeaf lets MoonDesk preview PDF, DOCX, XLSX and PPTX files. It supports
+small, verified Office edits while preserving unrecognized package parts
+where possible.
 
 ## Ownership
 
@@ -24,6 +24,7 @@ macros, signatures or document collaboration.
 | DOCX paragraph/table preview and bounded text replacement | available |
 | Source-bound single DOCX text-element correction and copy CLI | available subset; see [targeted DOCX](TARGETED_DOCX.md) |
 | Ordered rich DOCX preview metadata for host renderers | available |
+| Word flow view with paragraph indices, styles, table spans, embedded raster images, notes and equation trees | available through `docx.display_document` |
 | Selected DOCX body-table import, query and CSV/JSON/XLSX export | available text subset; see [DOCX tables](DOCX_TABLES.md) |
 | XLSX common cell/formula/style preview, inline-text cell edit, verified batch replacement of existing text cells, and bounded whole-column insert/delete copies | available; batch replacement preserves formula cells; column shifts reject formulas and anchored references |
 | Named Excel Table discovery, query and CSV/JSON/XLSX dataset export | available value subset; see [named Excel Tables](NAMED_XLSX_TABLES.md) |
@@ -31,6 +32,7 @@ macros, signatures or document collaboration.
 | Read-only original/client-copy XLSX content comparison | available subset; see [workbook comparison](COMPARE_WORKBOOKS.md) |
 | CSV/TSV UTF-8 table preview, bounded parser, serialization, whole-table text replacement, and verified whole-column insert/delete copies | available |
 | PDF text extraction to page-oriented Markdown (native, JS, Wasm-GC) | available; no OCR or layout fidelity |
+| Individual PDF page display lists for interactive previews | available through `pdf_view` |
 | Editable CSV/TSV review-sheet round trip into exact typed corrections and fresh full copies | bounded Python host adapter; text-value readback, no reviewer authentication or render qualification; see [review sheets](REVIEW_SHEETS.md) |
 | Explicit CSV/TSV record-batch review with immutable context and ordinary full-source proposals | bounded Python host adapter; selected reviewer export, no authenticated approval or sharing authority; see [review batches](REVIEW_BATCHES.md) |
 | Carry a frozen CSV/TSV review proposal onto a newer source with explicit cell conflict choices | bounded Python host adapter; current-bound existing apply, no automatic row resurrection or authenticated approval; see [review rebase](REBASE_REVIEW_EDITS.md) |
@@ -49,6 +51,21 @@ macros, signatures or document collaboration.
 | Advanced charts, layout, animations and recalculation | excluded/planned |
 
 ## Security and fidelity
+
+Word flow previews include embedded raster crops, rotation and flips, with
+support for alternate drawings and multilevel Roman, decimal and letter
+markers. They omit headers, footers and print pagination. Hosts may
+approximate unusual numbering formats, font selection and equation layouts.
+PDF display lists accept unencrypted files up to 32 MiB and 4096 pages.
+They represent crop and rotation, vector paths, source-positioned text,
+embedded Type 2 CFF and Identity-H/V TrueType outlines, outline clipping,
+raster XObjects, inline images, stencil masks and nested forms. Axial and
+radial gradients use sampled stops from interpolation and stitching functions.
+Hosts substitute system glyphs when outlines cannot be recovered. Spot colors,
+profiles and blending may differ. Mesh shadings, unsupported image codecs,
+calculator functions and clipping with missing outlines can fail a page. Preserve the
+original document for download. Parsing uses in-memory buffers and hosts should
+run it in a disposable worker with a deadline.
 
 Unknown OPC part payloads are intended to survive save-as-copy, but
 byte-identical ZIP layout, macros, encryption, signatures and
