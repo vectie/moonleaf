@@ -413,6 +413,150 @@ fn extract_docx(args : Array[String]) -> Unit {
 }
 
 ///|
+fn optional_int_json(value : Int?) -> Json {
+  match value {
+    Some(number) => @json.to_json(number)
+    None => Json::null()
+  }
+}
+
+///|
+fn optional_string_json(value : String?) -> Json {
+  match value {
+    Some(text) => @json.to_json(text)
+    None => Json::null()
+  }
+}
+
+///|
+fn docx_run_json(run : @docx.RunMetadata, text_size : Ref[Int]) -> Json {
+  text_size.val += run.text.length()
+  if text_size.val > 200_000 {
+    abort("DOCX preview exceeds text limit")
+  }
+  {
+    "text": run.text,
+    "bold": run.bold,
+    "italic": run.italic,
+    "underline": run.underline,
+    "strike": run.strike,
+    "font_size_half_points": optional_int_json(run.font_size_half_points),
+    "font_ascii": optional_string_json(run.font_ascii),
+    "font_east_asia": optional_string_json(run.font_east_asia),
+    "color": optional_string_json(run.color),
+    "highlight": optional_string_json(run.highlight),
+    "hyperlink": optional_string_json(run.hyperlink),
+  }
+}
+
+///|
+fn docx_paragraph_json(
+  paragraph : @docx.ParagraphInfo,
+  text_size : Ref[Int],
+) -> Json {
+  if paragraph.runs.length() > 10_000 {
+    abort("DOCX preview exceeds run limit")
+  }
+  let runs = paragraph.runs.map(run => docx_run_json(run, text_size))
+  {
+    "type": "paragraph",
+    "runs": runs,
+    "outline_level": optional_int_json(paragraph.outline_level),
+    "alignment": optional_string_json(paragraph.metadata.alignment),
+    "spacing_before_twips": optional_int_json(
+      paragraph.metadata.spacing_before_twips,
+    ),
+    "spacing_after_twips": optional_int_json(
+      paragraph.metadata.spacing_after_twips,
+    ),
+    "left_indent_twips": optional_int_json(paragraph.metadata.left_indent_twips),
+    "right_indent_twips": optional_int_json(
+      paragraph.metadata.right_indent_twips,
+    ),
+    "first_line_twips": optional_int_json(paragraph.metadata.first_line_twips),
+  }
+}
+
+///|
+fn docx_table_json(table : @docx.TableInfo, text_size : Ref[Int]) -> Json {
+  if table.rows.length() > 2_000 {
+    abort("DOCX preview exceeds table row limit")
+  }
+  let rows : Array[Json] = []
+  for row in table.rows {
+    if row.cells.length() > 100 {
+      abort("DOCX preview exceeds table column limit")
+    }
+    let cells : Array[Json] = []
+    for cell in row.cells {
+      if cell.paragraphs.length() > 1_000 {
+        abort("DOCX preview exceeds cell paragraph limit")
+      }
+      cells.push({
+        "paragraphs": cell.paragraphs.map(paragraph => {
+          docx_paragraph_json(paragraph, text_size)
+        }),
+        "grid_span": cell.grid_span,
+        "width_twips": optional_int_json(cell.width_twips),
+        "vertical_alignment": optional_string_json(cell.vertical_alignment),
+      })
+    }
+    rows.push({
+      "cells": cells,
+      "height_twips": optional_int_json(row.height_twips),
+    })
+  }
+  {
+    "type": "table",
+    "rows": rows,
+    "grid_widths_twips": table.grid_widths_twips,
+  }
+}
+
+///|
+fn preview_docx(args : Array[String]) -> Unit {
+  if args.length() != 4 {
+    abort("usage: moonleaf-preview preview-docx SOURCE")
+  }
+  let archive = @opc.open(read_file(args[3])) catch {
+    error => abort("MoonLeaf DOCX open failed: \{Repr(error)}")
+  }
+  let document = @docx.preview_document(archive) catch {
+    error => abort("MoonLeaf DOCX preview failed: \{Repr(error)}")
+  }
+  if document.blocks.length() > 5_000 {
+    abort("DOCX preview exceeds block limit")
+  }
+  let text_size = Ref(0)
+  let blocks : Array[Json] = []
+  for block in document.blocks {
+    match block {
+      FlowParagraph(paragraph) =>
+        blocks.push(docx_paragraph_json(paragraph, text_size))
+      FlowTable(table) => blocks.push(docx_table_json(table, text_size))
+      FlowPageBreak => blocks.push({ "type": "page_break" })
+      FlowSection(section) =>
+        blocks.push({
+          "type": "section",
+          "page_width_twips": optional_int_json(section.page_width_twips),
+          "page_height_twips": optional_int_json(section.page_height_twips),
+          "margin_top_twips": optional_int_json(section.margin_top_twips),
+          "margin_right_twips": optional_int_json(section.margin_right_twips),
+          "margin_bottom_twips": optional_int_json(section.margin_bottom_twips),
+          "margin_left_twips": optional_int_json(section.margin_left_twips),
+        })
+    }
+  }
+  let result : Json = {
+    "contract": "moonleaf.docx-preview.v1",
+    "blocks": blocks,
+    "headers": document.headers,
+    "footers": document.footers,
+  }
+  println(result.stringify())
+}
+
+///|
 fn extract_pdf(args : Array[String]) -> Unit {
   if args.length() != 5 {
     abort("usage: moonleaf-preview extract-pdf SOURCE OUTPUT")
@@ -458,6 +602,8 @@ fn main {
     extract_pdf(args)
   } else if args.length() >= 3 && args[2] == "extract-docx" {
     extract_docx(args)
+  } else if args.length() >= 3 && args[2] == "preview-docx" {
+    preview_docx(args)
   } else if args.length() >= 3 &&
     (args[2] == "create-xlsx" || args[2] == "create-csv") {
     create_file(args)
