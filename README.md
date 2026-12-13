@@ -1,5 +1,7 @@
 # MoonLeaf
 
+[中文文档](README_CN.md)
+
 > **Library · conservative OOXML alpha.** Read the
 > [product contract](docs/PRODUCT_CONTRACT.md) for the format matrix, bounded
 > archive boundary, host boundary and release gates.
