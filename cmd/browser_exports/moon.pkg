@@ -1,4 +1,5 @@
 import {
+  "moonbit-community/rabbita/js",
   "vectie/moonleaf/table_exports" @exports,
 }
 

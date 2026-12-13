@@ -78,7 +78,7 @@ let combined = @jsontable.stack(
 `--target native` exercise the library, including exported XLSX reopen.
 
 ```
-moon run tests/stack_cli.mbtx --target js -- /absolute/build/js/debug/build/cmd/stack/stack.js /absolute/moonleaf/docs/samples/stack /absolute/existing-evidence-directory
+moon run tests/stack_cli.mbtx --target native -- /absolute/build/js/debug/build/vectie/moonleaf/cmd/stack/stack.js /absolute/moonleaf/docs/samples/stack /absolute/existing-evidence-directory
 ```
 
 The MoonBit script executes the real CLI for all four input formats, all three

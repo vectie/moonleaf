@@ -1,11 +1,17 @@
 ///|
-extern "js" fn read_stdin() -> String = "() => require('node:fs').readFileSync(0, 'utf8')"
+fn read_stdin() -> String {
+  @host.read_stdin()
+}
 
 ///|
-extern "js" fn read_spec(path : String) -> String = "(path) => require('node:fs').readFileSync(path, 'utf8')"
+fn read_spec(path : String) -> String {
+  @host.read_spec(path)
+}
 
 ///|
-extern "js" fn report_error(message : String) -> Unit = "(message) => { console.error(message); process.exitCode = 1; }"
+fn report_error(message : String) -> Unit {
+  @host.report_error(message)
+}
 
 ///|
 fn parse_spec(

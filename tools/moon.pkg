@@ -1,0 +1,16 @@
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/x/crypto",
+  "moonbitlang/async/fs",
+  "vectie/moonleaf/csv",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"
+
+import {
+  "moonbitlang/async",
+} for "wbtest"

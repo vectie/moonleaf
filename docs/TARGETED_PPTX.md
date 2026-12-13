@@ -133,10 +133,9 @@ retains it. Source packages/sessions are not mutated. Non-PPTX sessions return
 `pptx/text_targets_test.mbt` and `session_pptx_targets_test.mbt` exercise selection,
 repeated values, groups, empty/no-op changes, lexical/package preservation, text
 boundaries, malformed scopes, source immutability and verified session copies.
-`tests/pptx_edit_cli.py EXTERNAL_BUILD FRESH_EVIDENCE_DIRECTORY` invokes the actual
-Node adapter, independently resolves structural paths with Python XML, compares
-ZIP CRC/part payloads, checks deliberate failures and fresh-path retry, and
-reopens the result with python-pptx when available. It consumes the committed
-fixture. No package install or fixture regeneration is required. The retained
+The [MoonBit replay](../tests/journeys/README.md) suite `pptx_edit_cli` checks
+the actual Node adapter against independent XML and ZIP payload checks,
+deliberate refusals and fresh-path retry. It consumes the committed fixture.
+The original producer is optional for independent reopen. The retained
 R296 run used installed python-pptx 1.0.2. This is producer-library coverage,
 not PowerPoint/LibreOffice visual acceptance or a host UI test.

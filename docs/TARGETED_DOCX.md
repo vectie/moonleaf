@@ -116,12 +116,10 @@ and dirty state. A validated no-op retains both. Original values are not mutated
 ## Verification
 
 Run `moon test docx . --target js --frozen --strip -j 1` with an absolute external
-target, and `python3 tests/docx_edit_cli.py /absolute/external-build /fresh/evidence`.
-The verifier retains actual CLI outputs and refusals, independently compares ZIP
-part payloads and XML structure with Python, and checks original digests. When
-`python-docx` is installed it also creates and independently reopens a proposal
-with bold text, a table and a header. That is a library-produced fixture, not
-Microsoft Word/LibreOffice visual qualification. Neither this workflow nor these
+target, then use the [MoonBit replay](../tests/journeys/README.md) suite
+`docx_edit_cli`. Its reference commands included independent comparisons of ZIP
+part payloads, XML structure and original digests. The optional producer reopen
+was unavailable for this capture. Neither this workflow nor these
 tests establish Office layout fidelity, print readiness, customer acceptance or
 MoonDesk UI integration.
 

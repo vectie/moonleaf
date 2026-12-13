@@ -1,0 +1,9 @@
+import {
+  "vectie/moonleaf/cmd/host",
+  "moonbitlang/core/encoding/utf8",
+  "vectie/moonleaf/cmd/xlsx-edit/runner",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"

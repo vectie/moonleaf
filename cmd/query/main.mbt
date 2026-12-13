@@ -1,12 +1,17 @@
 ///|
-extern "js" fn read_utf8(path : String) -> String =
-  #|path => { const fs = require('node:fs'); const data = fs.readFileSync(path); if(data.length > 8*1024*1024) throw new Error('Input exceeds 8 MiB'); return new TextDecoder('utf-8', {fatal:true}).decode(data); }
+fn read_utf8(path : String) -> String {
+  @host.query_file(path)
+}
 
 ///|
-extern "js" fn write_bytes(bytes : FixedArray[Byte]) -> Unit = "bytes => require('node:fs').writeFileSync(1, Buffer.from(bytes))"
+fn write_bytes(bytes : FixedArray[Byte]) -> Unit {
+  @host.write_bytes(bytes)
+}
 
 ///|
-extern "js" fn report_error(message : String) -> Unit = "message => { console.error(message); process.exitCode = 1; }"
+fn report_error(message : String) -> Unit {
+  @host.report_error(message)
+}
 
 ///|
 fn run() -> Unit raise {

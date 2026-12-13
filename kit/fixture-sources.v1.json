@@ -1,0 +1,55 @@
+{
+  "schema": "moonleaf.synthetic-ooxml.v1",
+  "files": [
+    {
+      "path": "kit/workbook-compare/original.xlsx",
+      "sha256": "4b24f6528c90fb837a416692eb5d498412b82939aa65453af6d2fd96278f1898",
+      "producer": "XlsxWriter 3.2.9"
+    },
+    {
+      "path": "kit/workbook-compare/client-copy.xlsx",
+      "sha256": "9b8ef59cb991fea1d51bad1bf2b0564235a8b5ef5bb1ca92f0e85a768b6adea7",
+      "producer": "XlsxWriter 3.2.9"
+    },
+    {
+      "path": "kit/workbook-compare/style-only.xlsx",
+      "sha256": "ec1ab7dbe00233d1ed98b1663cb711711e567960f98c3aa52d76351c393a8c6b",
+      "producer": "XlsxWriter 3.2.9"
+    },
+    {
+      "path": "kit/xlsx-edit/contacts.xlsx",
+      "sha256": "65cf8eae35230aba73c6fe46f161df3a7df80f5b4a414c11682f29baaff93ac8",
+      "producer": "XlsxWriter 3.2.9"
+    },
+    {
+      "path": "kit/xlsx-named-table/orders.xlsx",
+      "sha256": "35011a39ff91ce0d7a7eea1b5fd742ec7ad8fa86b7609e2d2c088fdcda46964d",
+      "producer": "XlsxWriter 3.2.9"
+    },
+    {
+      "path": "kit/xlsx-named-table/orders-with-chartsheet.xlsx",
+      "sha256": "7be2e3ec82d6a8f451d7b829e0d3ec0c5f4f25c91b28d84334d02de815ba1e74",
+      "producer": "openpyxl 3.1.5"
+    },
+    {
+      "path": "kit/pptx-edit/source.pptx",
+      "sha256": "7d6429227fa60a47453e496ee7c40321f44431e42abf5a61e759df73d31bf3d1",
+      "producer": "python-pptx 1.0.2"
+    },
+    {
+      "path": "kit/pptx-table/suppliers.pptx",
+      "sha256": "fe0dd2e85ef40bfa901d4bd9b22402df8d785066fbc75e47eeeb45a468dc0335",
+      "producer": "python-pptx 1.0.2"
+    },
+    {
+      "path": "kit/presentation-outline/quarterly-review.pptx",
+      "sha256": "863e08d5f436627bd78e940eb3e3c28d6646b2fe666fe577edbced33abc14044",
+      "producer": "python-pptx 1.0.2"
+    },
+    {
+      "path": "kit/docx-table/suppliers.docx",
+      "sha256": "9fb7ac9b9c4112cbea534aee7c49b6ee4f931794a9defba3548466dae00901b6",
+      "producer": "python-docx 1.2.0"
+    }
+  ]
+}

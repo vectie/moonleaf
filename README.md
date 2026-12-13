@@ -64,6 +64,9 @@ moon info
 moon fmt
 ```
 
+[Native command tests and Office fixture recovery](tests/journeys/README.md)
+describe the independent control data, Node host, and replay limits.
+
 ## License
 
 Apache-2.0. See package-level provenance notes for behavioral references.
@@ -109,7 +112,7 @@ See [the workflow and limits](docs/PRESENTATION_OUTLINE.md).
 
 [Export selected CSV/TSV columns for editing](docs/REVIEW_SHEETS.md), retain stable
 row keys, and import changed cells into the existing typed correction recipe.
-The Python host adapter creates a fresh full-table copy with original row order,
+The native MoonBit command creates a fresh full-table copy with original row order,
 unselected columns and text-value readback evidence. Reordered review sheets are
 supported. Source changes, missing keys and existing destinations are refused.
 

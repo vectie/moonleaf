@@ -109,15 +109,13 @@ permission effects. A host supplies the archive policy and source identity.
 ## Reproducible evidence
 
 The committed kit is a real python-pptx 1.0.2-produced deck with two reordered
-slides, a hidden budget slide, a table, Unicode text and linked notes. Its small
-`make_fixture.py` generator is provided. Regeneration needs that exact installed
-producer version, but the verifier uses the committed bytes without installing
-anything. ZIP timestamps can change its digest when regenerated.
+slides, a hidden budget slide, a table, Unicode text and linked notes. See the
+[MoonBit replay](../tests/journeys/README.md) for byte-identical recovery and
+repacking. A new ZIP may have a different digest.
 
-`tests/pptx_outline_cli.py EXTERNAL_BUILD FRESH_EVIDENCE_DIRECTORY` invokes the
-actual Node adapter and independently checks source XML references, relationships,
-JSON/Markdown content, digest/readback, unchanged source, refusal and fresh-file
-retry behavior. It preserves all invocation stdout/stderr and RESULT.json.
+The `pptx_outline_cli` suite executes the Node adapter. Its captured controls
+checked source XML references, relationships, JSON/Markdown content, digests,
+original preservation, refusal and fresh-file retry behavior.
 `pptx/outline_test.mbt` adds library coverage for ordering, groups, notes, tables,
 Markdown escaping, malformed targets and resource boundaries. These tests do not
 establish intended-size visual acceptance in PowerPoint or a MoonDesk UI flow.

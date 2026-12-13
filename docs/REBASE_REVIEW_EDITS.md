@@ -16,22 +16,22 @@ that evidence.
 
 ## Complete local-file example
 
-Use Python 3.10+ from this checkout. Only the standard library is needed. Replace
+Run from the MoonLeaf root with the MoonBit toolchain installed. Replace
 `/fresh` with an existing parent directory. Every generated directory and final
 copy below must be new. All committed samples are synthetic.
 
 First reproduce a frozen proposal against the original source:
 
 ```sh
-python3 tools/review_sheet.py export csv kit/review-sheet/source.csv kit/review-sheet/selection.json /fresh/sheet
+moon run --target native tools -- review_sheet export csv kit/review-sheet/source.csv kit/review-sheet/selection.json /fresh/sheet
 cp kit/review-sheet/edited.csv /fresh/sheet/editable.csv
-python3 tools/review_sheet.py propose kit/review-sheet/source.csv /fresh/sheet /fresh/proposal
+moon run --target native tools -- review_sheet propose kit/review-sheet/source.csv /fresh/sheet /fresh/proposal
 ```
 
 Then inspect it against the newer snapshot:
 
 ```sh
-python3 tools/review_rebase.py export kit/review-sheet/source.csv /fresh/proposal kit/review-rebase/current.csv /fresh/rebase-review
+moon run --target native tools -- review_rebase export kit/review-sheet/source.csv /fresh/proposal kit/review-rebase/current.csv /fresh/rebase-review
 ```
 
 The private review directory contains `manifest.json` and `decisions.csv`. The
@@ -60,8 +60,8 @@ leave deleted record `003` absent:
 
 ```sh
 cp kit/review-rebase/decisions.csv /fresh/rebase-review/decisions.csv
-python3 tools/review_rebase.py prepare kit/review-sheet/source.csv /fresh/proposal kit/review-rebase/current.csv /fresh/rebase-review /fresh/rebased-proposal
-python3 tools/review_sheet.py apply kit/review-rebase/current.csv /fresh/rebased-proposal /fresh/copy.csv
+moon run --target native tools -- review_rebase prepare kit/review-sheet/source.csv /fresh/proposal kit/review-rebase/current.csv /fresh/rebase-review /fresh/rebased-proposal
+moon run --target native tools -- review_sheet apply kit/review-rebase/current.csv /fresh/rebased-proposal /fresh/copy.csv
 ```
 
 The result matches `kit/review-rebase/expected-copy.csv` by cell values. It retains
@@ -73,7 +73,7 @@ is verified against the actual current source through the unchanged apply lane.
 ## Proposed changes and evidence
 
 The prepared directory contains the same `manifest.json`, `edited-sheet.txt`,
-`corrections.json` and `plan.json` consumed by `review_sheet.py apply`. No apply
+`corrections.json` and `plan.json` consumed by `review_sheet apply`. No apply
 format or old-source mismatch override is introduced. The rebased recipe is
 ordered by current source rows, then editable-column selection order.
 
@@ -144,16 +144,15 @@ these commands sends or shares files. Hosts retain authority over access, user
 choices, destinations, concurrent edits, sharing and delivery acceptance.
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'review*_test.py' -v
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'pseudonymize_test.py' -v
+moon test --target native tools
 ```
 
-R518 adds 12 focused tests: actual CSV and TSV CLI processes, independent CSV
+Historical R518 checks covered actual CSV and TSV CLI processes, independent CSV
 readback and a separate simple recipe consumer, all four classifications,
 explicit conflict recovery, deleted rows, current schema and row reordering,
 selected parent proposals, no-op outcomes, drift refusal/review retry, frozen
 proposal behavior and fresh-destination recovery. This qualifies the bounded
-Python adapter and text-value copy readback. It does not execute MoonBit, native
+former adapter and text-value copy readback. Those tests did not exercise native
 or browser UIs, document-session APIs, rendering, XLSX output or MoonDesk/MoonProj
 integration. Compiled-core compatibility is not newly claimed. R50 remains the
 last fully verified cumulative baseline. R51–55 remain separate.

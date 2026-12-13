@@ -1,0 +1,48 @@
+----
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbit-community/rabbita@0.14.0/js",
+}
+----
+
+///|
+fn main raise {
+  guard @env.args() is [_, _, cmd] else {
+    fail("absolute compiled cmd directory expected")
+  }
+  ignore(@js.require(cmd + "/browser_exports/browser_exports.js"))
+  ignore(
+    @js.require(cmd + "/image-preview-policy-js/image-preview-policy-js.js"),
+  )
+  let tables : @js.Value = @js.globalThis.get_with_string(
+    "MoonLeafBrowserExports",
+  )
+  let export_json : (String) -> String = tables.get_with_string("export_json")
+  let policy : (String) -> String = @js.globalThis.get_with_string(
+    "MoonLeafImagePreviewPolicy",
+  )
+  let request : Json = {
+    "format": "csv",
+    "sheets": [{ "name": "Sheet", "basename": "sheet", "rows": [["A"], ["1"]] }],
+  }
+  guard @json.parse(export_json(request.stringify()))
+    is {
+      "files": Array(
+        [{ "name": "sheet.csv", "writer": "moonleaf-moonbit", .. }],
+      ),
+      ..
+    } else {
+    fail("export contract")
+  }
+  let image : Json = {
+    "name": "a.png",
+    "size": 8,
+    "head_hex": "89504e470d0a1a0a",
+  }
+  guard @json.parse(policy(image.stringify())) is { "allowed": true, .. } &&
+    @json.parse(policy("{}")) is { "allowed": false, .. } else {
+    fail("preview policy")
+  }
+  println("Browser globals, table export and image admission passed")
+}

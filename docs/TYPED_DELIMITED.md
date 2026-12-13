@@ -132,13 +132,13 @@ and its established all-text behavior.
 ## Reproduce the focused CLI verification
 
 ```
-python3 tests/typed_import_cli.py /absolute/external-build /absolute/fresh-evidence
+moon run --target native tests/journeys -- /absolute/external-build /absolute/fresh-evidence typed_import_cli
 ```
 
-Needs Python 3 and Node. The verifier performs actual CSV and TSV imports, all
-three exports, independent CSV and XLSX ZIP/XML checks, existing production XLSX
+Requires MoonBit and Node. The replay covers CSV and TSV imports, all
+three exports with independently checked reference hashes, production XLSX
 reimport, a Boolean query, changed-schema output, XML character/newline boundaries, 60 refusal cases and a
-valid retry. It retains commands, diagnostics, output bytes and unchanged source hashes.
+valid retry. The replay verifies stdout digests, output bytes, diagnostics and original hashes.
 The library tests are in `jsontable/typed_delimited_test.mbt`. Run the `jsontable`
 package with `--frozen --strip -j 1` and an external target. Serialize native tests
 with the shared native lock and check the required free-space reserve first.

@@ -26,3 +26,8 @@ options(
     "io_native_wbtest.mbt": [ "native" ],
   },
 )
+
+#cfg(target="js")
+import {
+  "vectie/moonleaf/cmd/host",
+}

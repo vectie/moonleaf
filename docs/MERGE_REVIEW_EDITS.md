@@ -18,7 +18,7 @@ new source or change a parent's manifest.
 
 ## Reproduce a complete synthetic example
 
-Use Python 3.10+ and its standard library. Run from the repository root. Replace
+Run from the MoonLeaf root with the MoonBit toolchain installed. Replace
 `/fresh` with an existing private parent directory. Every output directory and
 copy below must be new. The committed example contains invented records.
 
@@ -27,13 +27,13 @@ regions. Their proposals agree on Ada's approved status, disagree about Bo's
 status, and make separate name and region changes.
 
 ```sh
-python3 tools/review_sheet.py export csv kit/review-merge/source.csv kit/review-merge/left-selection.json /fresh/left-sheet
+moon run --target native tools -- review_sheet export csv kit/review-merge/source.csv kit/review-merge/left-selection.json /fresh/left-sheet
 cp kit/review-merge/left-edited.csv /fresh/left-sheet/editable.csv
-python3 tools/review_sheet.py propose kit/review-merge/source.csv /fresh/left-sheet /fresh/left
-python3 tools/review_sheet.py export csv kit/review-merge/source.csv kit/review-merge/right-selection.json /fresh/right-sheet
+moon run --target native tools -- review_sheet propose kit/review-merge/source.csv /fresh/left-sheet /fresh/left
+moon run --target native tools -- review_sheet export csv kit/review-merge/source.csv kit/review-merge/right-selection.json /fresh/right-sheet
 cp kit/review-merge/right-edited.csv /fresh/right-sheet/editable.csv
-python3 tools/review_sheet.py propose kit/review-merge/source.csv /fresh/right-sheet /fresh/right
-python3 tools/review_merge.py export kit/review-merge/source.csv /fresh/left /fresh/right /fresh/merge-review
+moon run --target native tools -- review_sheet propose kit/review-merge/source.csv /fresh/right-sheet /fresh/right
+moon run --target native tools -- review_merge export kit/review-merge/source.csv /fresh/left /fresh/right /fresh/merge-review
 ```
 
 Inspect `/fresh/merge-review/decisions.csv`. It contains each changed cell once,
@@ -58,8 +58,8 @@ merge, and make the copy:
 
 ```sh
 cp kit/review-merge/decisions.csv /fresh/merge-review/decisions.csv
-python3 tools/review_merge.py prepare kit/review-merge/source.csv /fresh/left /fresh/right /fresh/merge-review /fresh/merged
-python3 tools/review_sheet.py apply kit/review-merge/source.csv /fresh/merged /fresh/copy.csv
+moon run --target native tools -- review_merge prepare kit/review-merge/source.csv /fresh/left /fresh/right /fresh/merge-review /fresh/merged
+moon run --target native tools -- review_sheet apply kit/review-merge/source.csv /fresh/merged /fresh/copy.csv
 ```
 
 The resulting values match `kit/review-merge/expected-copy.csv`: Ada's name is
@@ -127,11 +127,10 @@ acceptance or payment. CSV/TSV formula-looking strings remain literal here but
 may execute if opened by an external spreadsheet app.
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'review*_test.py' -v
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'pseudonymize_test.py' -v
+moon test --target native tools
 ```
 
-R536 adds 12 focused Python cases: actual CLI export/merge/apply and independent
+Historical R536 checks covered actual CLI export/merge/apply and independent
 CSV/recipe consumption, disjoint scopes, shared agreement, all three conflict
 choices, exact composite IDs and blank/Unicode/multiline TSV values, reordered
 review rows/columns, frozen inputs, source mismatch, unchanged apply checks,
@@ -140,8 +139,8 @@ reproduces the complete transformation.
 
 MOONLEAF-W04/B08 and W06/R02 motivate reviewable literal edits and retained-source
 copies. B12 leaves source retention, review, permissions, destinations and sharing
-authority with the host. This Python host adapter does not execute MoonBit,
+authority with the host. These checks exclude
 document sessions, rendering, Office applications, XLSX output or MoonDesk/
 MoonProj linkage. The full reviewed-client-copy journey remains unqualified.
-No dependencies, network or Moon commands are needed. R50 remains the last
+R50 remains the last
 fully verified cumulative baseline. R51–55 remain separate.

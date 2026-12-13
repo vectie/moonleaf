@@ -15,11 +15,11 @@ This tool does not transmit files or grant permission to share them.
 
 ## Workflow
 
-From a MoonLeaf checkout with Python 3.10 or newer, no external modules needed:
+From a MoonLeaf checkout with the MoonBit toolchain installed, run
 
 ```sh
-python3 tools/pseudonymize.py plan csv kit/pseudonymize/source.csv kit/pseudonymize/policy.json /fresh/private-plan
-python3 tools/pseudonymize.py apply kit/pseudonymize/source.csv /fresh/private-plan /fresh/client-copy.csv
+moon run --target native tools -- pseudonymize plan csv kit/pseudonymize/source.csv kit/pseudonymize/policy.json /fresh/private-plan
+moon run --target native tools -- pseudonymize apply kit/pseudonymize/source.csv /fresh/private-plan /fresh/client-copy.csv
 ```
 
 The example is entirely synthetic. Use `tsv` for tab-separated input. Plan creates
@@ -38,7 +38,7 @@ Apply explicitly receives the original, reviewed plan directory and fresh copy
 path. It checks original bytes and recomputed policy/recipe/output digests,
 refuses a changed source or plan, and never overwrites an existing destination.
 The fresh copy is created with mode 0600. Its bytes are read back and parsed with
-the independent Python standard-library CSV reader, checking the full intended
+a separate MoonBit reader for quote-all CSV and TSV, checking the full intended
 table, including header/row order and all unchanged cells. The original bytes
 are re-read to detect changes during the operation. A successful JSON receipt
 reports source/copy/recipe digests and `text_values_reopened: true`, with
@@ -99,7 +99,7 @@ The recipe includes nonempty target cells even if the replacement equals the
 original. Those report `unchanged` through the existing correction API.
 
 A host already using the compiled MoonLeaf `cmd/correct` can use that recipe
-without adopting the Python copy adapter:
+independently of the native copy command.
 
 ```sh
 node /existing/build/cmd/correct/correct.js csv ORIGINAL.csv /fresh/private-plan/corrections.json report json
@@ -107,7 +107,7 @@ node /existing/build/cmd/correct/correct.js csv ORIGINAL.csv /fresh/private-plan
 ```
 
 Use `tsv` in the input-format position for TSV. The existing CLI emits its
-existing CSV/JSON/XLSX forms to stdout. It does not implement the Python adapter's
+existing CSV/JSON/XLSX forms to stdout. It does not implement the native command's
 source digest or exclusive destination checks. The host must perform those checks
 and select safe fresh destinations. Shell redirection can truncate a file before
 the CLI starts. Existing correction rules still apply. See
@@ -116,8 +116,8 @@ the CLI starts. Existing correction rules still apply. See
 This adds policy-driven whole-column consistent token assignment and masking to
 that correction workflow. Existing select/drop projection cannot preserve the
 selected column's within-file relationships, and hand-authoring every exact cell
-correction is unnecessary. The Python lane is an explicit file host adapter,
-not a replacement implementation of the MoonBit document-session API.
+correction is unnecessary. The native adapter handles local files separately from
+the MoonBit document-session API.
 
 ## Bounds and evidence
 
@@ -130,13 +130,13 @@ This is a small reviewed-sample workflow, not bulk anonymization. Generated copi
 must satisfy the same parser bounds. Whole files are held in memory. No hostile
 input memory or performance guarantee is claimed.
 
-Run the dependency-free workflow tests:
+Run the native workflow tests.
 
 ```sh
-python3 -m unittest discover -s tests -p pseudonymize_test.py -v
+moon test --target native tools
 ```
 
-R462: 12 Python tests exercise actual plan/apply subprocesses, repeated identities,
+Historical R462 checks covered actual plan/apply subprocesses, repeated identities,
 Unicode TSV/composite keys, private recipes, shape/quoting, key restrictions,
 recipe edit bounds, source/plan changes, destination conflicts, failed readback,
 retry and unchanged original bytes. The committed synthetic kit is reproducible.

@@ -1,27 +1,47 @@
-///|
+----
 import {
   "moonbitlang/core/env",
   "moonbitlang/core/json",
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/async@0.22.4/shell",
+}
+----
+
+///|
+async fn invoke(args : Array[String], program~ : String = "node") -> String {
+  let result = @shell.Cmd(program, args).output(max_output_bytes=16000000)
+  let data : Json = {
+    "status": result.exit_code(),
+    "stdout": result.stdout(),
+    "stderr": result.stderr(),
+  }
+  data.stringify()
 }
 
 ///|
-extern "js" fn invoke(args : Array[String]) -> String =
-  #|args => { const r = require('node:child_process').spawnSync('node', args, {encoding:'utf8'}); return JSON.stringify({status:r.status, stdout:r.stdout, stderr:r.stderr}); }
+async fn save(path : String, value : String) -> Unit {
+  @fs.write_file(path, value)
+}
 
 ///|
-extern "js" fn save(path : String, value : String) -> Unit =
-  #|(path, value) => require('node:fs').writeFileSync(path,value)
+async fn export_binary(args : Array[String], path : String) -> Bool {
+  let result = @shell.Cmd("node", args).output(max_output_bytes=16000000)
+  guard result.exit_code() == 0 &&
+    result.stderr().is_empty() &&
+    result.stdout_bytes().has_prefix(b"PK") else {
+    return false
+  }
+  @fs.write_file(path, result.stdout_bytes())
+  true
+}
 
 ///|
-extern "js" fn read(path : String) -> String =
-  #|path => require('node:fs').readFileSync(path,'utf8')
+async fn read(path : String) -> String {
+  @fs.read_file(path).text()
+}
 
 ///|
-extern "js" fn export_xlsx(args : Array[String], path : String) -> Bool =
-  #|(args,path) => { const r = require('node:child_process').spawnSync('node',args); if(r.status!==0 || !r.stdout || r.stdout[0]!==80 || r.stdout[1]!==75) return false; require('node:fs').writeFileSync(path,r.stdout); return true; }
-
-///|
-fn success(args : Array[String]) -> String raise {
+async fn success(args : Array[String]) -> String {
   let result = @json.parse(invoke(args))
   guard result is Object(fields) &&
     fields.get("status") == Some(Json::number(0)) &&
@@ -33,7 +53,7 @@ fn success(args : Array[String]) -> String raise {
 }
 
 ///|
-fn refused(args : Array[String], evidence : String) -> Unit raise {
+async fn refused(args : Array[String], evidence : String) -> Unit {
   let result = @json.parse(invoke(args))
   guard result is Object(fields) &&
     fields.get("status") == Some(Json::number(1)) &&
@@ -52,8 +72,8 @@ fn records(output : String) -> Array[Json] raise {
 }
 
 ///|
-fn main raise {
-  let args = @env.args()
+async fn main {
+  let args = ["moon"] + @env.args()
   guard args.length() == 6 else {
     abort(
       "reconcile_cli.mbtx CLI FIXTURE_DIR EXISTING_EVIDENCE_DIR PREVIEW_CLI",
@@ -102,7 +122,7 @@ fn main raise {
   )
   save(evidence + "/all.csv", csv)
   command[2] = "xlsx"
-  assert_true(export_xlsx(command, evidence + "/all.xlsx"))
+  assert_true(export_binary(command, evidence + "/all.xlsx"))
   let reopened = success([args[5], evidence + "/all.xlsx"])
   guard @json.parse(reopened) is { "sheets": Array(sheets), .. } &&
     sheets.length() == 1 &&
@@ -132,7 +152,7 @@ fn main raise {
   assert_eq(typed_first.get("before.amount"), Some(Json::number(0)))
   save(evidence + "/typed.json", typed)
   command[2] = "xlsx"
-  assert_true(export_xlsx(command, evidence + "/typed.xlsx"))
+  assert_true(export_binary(command, evidence + "/typed.xlsx"))
   let typed_reopened = success([args[5], evidence + "/typed.xlsx"])
   guard @json.parse(typed_reopened) is { "sheets": Array(typed_sheets), .. } &&
     typed_sheets[0] is { "rows": Array(typed_rows), .. } &&

@@ -1,8 +1,6 @@
 ///|
-extern "js" fn publish(export_json : (String) -> String) -> Unit =
-  #| (export_json) => { globalThis.MoonLeafBrowserExports = { export_json }; }
-
-///|
 fn main {
-  publish(@exports.export_json)
+  let api = @js.Object::new()
+  api["export_json"] = @exports.export_json
+  @js.globalThis.set_with_string("MoonLeafBrowserExports", api.to_value())
 }

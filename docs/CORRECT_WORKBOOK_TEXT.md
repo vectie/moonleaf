@@ -135,9 +135,9 @@ and explicit synthetic caches. Its producer sets a fixed creation timestamp.
 Provenance and a four-cell corrections recipe are committed. Tests consume the
 retained bytes without installing or regenerating dependencies.
 
-`tests/xlsx_edit_cli.py EXTERNAL_BUILD FRESH_EVIDENCE_DIRECTORY` executes the real
-Node adapter, independently reopens with openpyxl 3.1.5 and compares ZIP/XML
-payloads. It checks source/copy hashes, typed literal text, styles, unchanged
+The [MoonBit replay](../tests/journeys/README.md) suite `xlsx_edit_cli` checks
+the real Node adapter against outputs independently reopened with openpyxl
+3.1.5 and ZIP/XML readers. It checks source/copy hashes, typed literal text, styles, unchanged
 formulas and caches, unrelated parts and untargeted sheet XML, independent CRLF/CR/literal-entity round trips, unsupported and
 stale requests, destination conflicts, injected readback failure and a fresh
 retry. Focused MoonBit tests exercise the additive library/session APIs on JS and

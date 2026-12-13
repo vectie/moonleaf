@@ -1,18 +1,22 @@
 ///|
-extern "js" fn read_bytes(path : String, limit : Int32) -> FixedArray[Byte] =
-  #|(path, limit) => { const fs = require('node:fs'); const fd = fs.openSync(path, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK); try { const s = fs.fstatSync(fd); if (!s.isFile() || s.size > limit) throw Error('Expected bounded regular file'); const b = fs.readFileSync(fd); if (b.length > limit) throw Error('Input exceeds byte limit'); return Array.from(b); } finally { fs.closeSync(fd); } }
+fn read_bytes(path : String, limit : Int32) -> FixedArray[Byte] {
+  @host.read_dataset(path, limit)
+}
 
 ///|
-extern "js" fn sha256(bytes : FixedArray[Byte]) -> String =
-  #|bytes => require('node:crypto').createHash('sha256').update(Buffer.from(bytes)).digest('hex')
+fn sha256(bytes : FixedArray[Byte]) -> String {
+  @host.sha256(bytes)
+}
 
 ///|
-extern "js" fn write_copy(path : String, bytes : FixedArray[Byte]) -> Unit =
-  #|(path, bytes) => { const fs = require('node:fs'); const b = Buffer.from(bytes); fs.writeFileSync(path, b, {flag:'wx', mode:0o600}); if (!fs.readFileSync(path).equals(b)) throw Error('Output readback differs'); }
+fn write_copy(path : String, bytes : FixedArray[Byte]) -> Unit {
+  @host.write_copy(path, bytes, "Output readback differs")
+}
 
 ///|
-extern "js" fn report_error(message : String) -> Unit =
-  #|message => { console.error(message); process.exitCode = 1; }
+fn report_error(message : String) -> Unit {
+  @host.report_error(message)
+}
 
 ///|
 fn run() -> Unit raise {

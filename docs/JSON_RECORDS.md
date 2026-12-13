@@ -106,7 +106,8 @@ approval is claimed. Parser reopen evidence is limited to the synthetic fixtures
 ```
 moon test jsontable --target js --frozen --strip -j 1 --target-dir /absolute/external-build
 moon test jsontable --target native --frozen --strip -j 1 --target-dir /absolute/external-build
-moon run tests/json_records_cli.mbtx --target js --frozen --strip -j 1 --target-dir /absolute/external-build -- /absolute/external-build/js/debug/build/cmd/json_records/json_records.js /absolute/external-build/js/debug/build/cmd/preview/preview.js /absolute/fresh-evidence
+moon build --target js --target-dir /absolute/build cmd/* tests/journeys/readback_fault
+moon run --target native tests/journeys -- /absolute/build /absolute/fresh-evidence json_records_cli
 ```
 
 Use private HOME and XDG paths, the pinned recovery MOON_HOME/PATH,

@@ -1,10 +1,5 @@
 import {
-  "moonbitlang/core/json",
-  "moonbitlang/core/env",
-  "moonbitlang/core/encoding/utf8",
-  "vectie/moonleaf",
-  "vectie/moonleaf/opc",
-  "vectie/moonleaf/xlsx",
+  "vectie/moonleaf/cmd/xlsx-edit/runner",
 }
 
 pkgtype(kind: "executable")

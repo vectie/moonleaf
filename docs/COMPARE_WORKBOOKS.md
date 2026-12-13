@@ -143,10 +143,11 @@ are in memory. These ceilings are not a production memory/performance SLA.
 immutability, scalar types, Unicode, shared-string reindexing, blank distinctions,
 sheet and merge changes, epochs, JSON option projection, identity refusals, sparse
 coordinates, the 100,000-cell boundary and expanded-text bounds.
-`tests/workbook_compare_cli.py` exercises real XLSX bytes, readable/JSON/default
+The [MoonBit replay](../tests/journeys/README.md) suite `workbook_compare_cli`
+exercises real XLSX bytes, readable/JSON/default
 modes, style-only/identical/reverse/epoch comparisons and failed input paths.
 Retained fixtures were produced with installed XlsxWriter 3.2.9. Openpyxl 3.1.5
-independently reopens values, formulas and caches. Caches were explicitly supplied
+independently reopened values, formulas and caches. Caches were explicitly supplied
 as synthetic fixture values, not calculated. See fixture `PROVENANCE.json` for
 producer identity and hashes. No real-customer or Office visual acceptance is
 claimed, and cumulative portfolio qualification remains R50.

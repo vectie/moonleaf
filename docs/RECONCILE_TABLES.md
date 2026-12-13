@@ -119,7 +119,7 @@ workflow does not add a MoonDesk control or qualify full Office fidelity.
 moon test jsontable --target js --frozen --strip -j 1
 moon test jsontable --target native --frozen --strip -j 1
 moon build cmd/reconcile cmd/preview --target js --frozen --strip -j 1
-moon run tests/reconcile_cli.mbtx --target js --frozen --strip -j 1 -- /absolute/build/js/debug/build/cmd/reconcile/reconcile.js /absolute/moonleaf/docs/samples/reconcile /absolute/existing-evidence-directory /absolute/build/js/debug/build/cmd/preview/preview.js
+moon run tests/reconcile_cli.mbtx --target native --frozen --strip -j 1 -- /absolute/build/js/debug/build/vectie/moonleaf/cmd/reconcile/reconcile.js /absolute/moonleaf/docs/samples/reconcile /absolute/existing-evidence-directory /absolute/build/js/debug/build/vectie/moonleaf/cmd/preview/preview.js
 ```
 
 Use `--target-dir /absolute/build` to keep build artifacts outside the checkout.

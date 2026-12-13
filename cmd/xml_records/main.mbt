@@ -1,29 +1,19 @@
 ///|
 /// Reads a bounded UTF-8 stream before calling the pure XML adapter. A fatal
 /// decoder rejects malformed bytes rather than silently inserting replacements.
-extern "js" fn read_utf8(path : String, limit : Int32) -> String =
-  #|(path, limit) => {
-  #|  const fs = require('node:fs');
-  #|  const fd = path === '-' ? 0 : fs.openSync(path, 'r');
-  #|  try {
-  #|    const chunks = []; let total = 0;
-  #|    while (true) {
-  #|      const buffer = Buffer.alloc(Math.min(65536, limit + 1 - total));
-  #|      const count = fs.readSync(fd, buffer, 0, buffer.length, null);
-  #|      if (!count) break;
-  #|      total += count;
-  #|      if (total > limit) throw new Error('UTF-8 input exceeds byte limit');
-  #|      chunks.push(buffer.subarray(0, count));
-  #|    }
-  #|    return new TextDecoder('utf-8', {fatal: true}).decode(Buffer.concat(chunks));
-  #|  } finally { if (fd !== 0) fs.closeSync(fd); }
-  #|}
+fn read_utf8(path : String, limit : Int32) -> String {
+  @host.xml_input(path, limit)
+}
 
 ///|
-extern "js" fn write_bytes(bytes : FixedArray[Byte]) -> Unit = "bytes => require('node:fs').writeFileSync(1, Buffer.from(bytes))"
+fn write_bytes(bytes : FixedArray[Byte]) -> Unit {
+  @host.write_bytes(bytes)
+}
 
 ///|
-extern "js" fn report_error(message : String) -> Unit = "message => { console.error(message); process.exitCode = 1; }"
+fn report_error(message : String) -> Unit {
+  @host.report_error(message)
+}
 
 ///|
 fn run() -> Unit raise {

@@ -33,11 +33,11 @@ macros, signatures or document collaboration.
 | CSV/TSV UTF-8 table preview, bounded parser, serialization, whole-table text replacement, and verified whole-column insert/delete copies | available |
 | PDF text extraction to page-oriented Markdown (native, JS, Wasm-GC) | available; no OCR or layout fidelity |
 | Individual PDF page display lists for interactive previews | available through `pdf_view` |
-| Editable CSV/TSV review-sheet round trip into exact typed corrections and fresh full copies | bounded Python host adapter; text-value readback, no reviewer authentication or render qualification; see [review sheets](REVIEW_SHEETS.md) |
-| Explicit CSV/TSV record-batch review with immutable context and ordinary full-source proposals | bounded Python host adapter; selected reviewer export, no authenticated approval or sharing authority; see [review batches](REVIEW_BATCHES.md) |
-| Carry a frozen CSV/TSV review proposal onto a newer source with explicit cell conflict choices | bounded Python host adapter; current-bound existing apply, no automatic row resurrection or authenticated approval; see [review rebase](REBASE_REVIEW_EDITS.md) |
-| Selective accept/reject review of proposed CSV/TSV cell changes | bounded Python host adapter feeding existing proposal/apply; no authenticated approval; see [choose reviewed edits](SELECT_REVIEW_EDITS.md) |
-| Consistent pseudonym/mask policies to existing cell-correction recipes and fresh CSV/TSV client copies | bounded Python host adapter; exact core recipe compatibility tested, not document-session or anonymity qualification; see [client copies](PSEUDONYMIZED_CLIENT_COPY.md) |
+| Editable CSV/TSV review-sheet round trip into exact typed corrections and fresh full copies | bounded native MoonBit command; text-value readback, no reviewer authentication or render qualification; see [review sheets](REVIEW_SHEETS.md) |
+| Explicit CSV/TSV record-batch review with immutable context and ordinary full-source proposals | bounded native MoonBit command; selected reviewer export, no authenticated approval or sharing authority; see [review batches](REVIEW_BATCHES.md) |
+| Carry a frozen CSV/TSV review proposal onto a newer source with explicit cell conflict choices | bounded native MoonBit command; current-bound existing apply, no automatic row resurrection or authenticated approval; see [review rebase](REBASE_REVIEW_EDITS.md) |
+| Selective accept/reject review of proposed CSV/TSV cell changes | bounded native MoonBit command feeding existing proposal/apply; no authenticated approval; see [choose reviewed edits](SELECT_REVIEW_EDITS.md) |
+| Consistent pseudonym/mask policies to existing cell-correction recipes and fresh CSV/TSV client copies | bounded native MoonBit command; exact core recipe compatibility tested, not document-session or anonymity qualification; see [client copies](PSEUDONYMIZED_CLIENT_COPY.md) |
 | Fixed-width ASCII report import, query and CSV/JSON/XLSX dataset export | available explicit-width text subset; see [fixed-width records](FIXED_WIDTH.md) |
 | Markdown pipe-table discovery, query and CSV/JSON/XLSX dataset export | available literal-text subset; see [Markdown tables](MARKDOWN_TABLES.md) |
 | Nested JSON line-item import with parent context, query and dataset export | available explicit-mapping subset; see [JSON line items](JSON_LINES.md) |

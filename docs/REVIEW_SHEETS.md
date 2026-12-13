@@ -15,12 +15,12 @@ system. The sheet's values are proposals until the caller reviews them.
 
 ## Three-step workflow
 
-Use Python 3.10 or newer from a MoonLeaf checkout. Only its standard library is
-needed. Each destination directory/file below must be new. Their parent directory
+Run from the MoonLeaf root with the MoonBit toolchain installed.
+Each destination directory/file below must be new. Their parent directory
 must exist.
 
 ```sh
-python3 tools/review_sheet.py export csv kit/review-sheet/source.csv kit/review-sheet/selection.json /fresh/review
+moon run --target native tools -- review_sheet export csv kit/review-sheet/source.csv kit/review-sheet/selection.json /fresh/review
 ```
 
 The selection is explicit:
@@ -42,7 +42,7 @@ edits, with both rows and columns reordered. Copy it over the exported
 The real original is never the edit destination.
 
 ```sh
-python3 tools/review_sheet.py propose kit/review-sheet/source.csv /fresh/review /fresh/proposal
+moon run --target native tools -- review_sheet propose kit/review-sheet/source.csv /fresh/review /fresh/proposal
 ```
 
 `propose` reads the edited sheet, compares by exact key and freezes its inputs into
@@ -62,13 +62,13 @@ working sheet after proposal creation does not change this frozen proposal.
 Create another proposal to capture additional edits.
 
 ```sh
-python3 tools/review_sheet.py apply kit/review-sheet/source.csv /fresh/proposal /fresh/corrected.csv
+moon run --target native tools -- review_sheet apply kit/review-sheet/source.csv /fresh/proposal /fresh/corrected.csv
 ```
 
 Apply recomputes the proposal from the retained source and frozen edited sheet,
 checks all stored results and the correction recipe, then creates a new full-table
-copy. It independently reads back the actual destination with the standard-library
-CSV reader, compares every cell, and checks the original bytes again. Its receipt
+copy. It independently reads back the actual destination with the separate quote-all
+CSV and TSV reader, compares every cell, and checks the original bytes again. Its receipt
 includes source, edited-sheet, recipe and copy digests, changed counts,
 `text_values_reopened: true`, and `render_verified: false`.
 
@@ -144,8 +144,8 @@ node /existing/build/cmd/correct/correct.js csv ORIGINAL.csv /fresh/proposal/cor
 Use `tsv` in that position for TSV input. These commands write the existing report
 or copy to stdout. The caller must retain/check the original digest and manage a
 fresh destination. Shell redirection can truncate files before the CLI starts.
-The Python `apply` lane instead uses its existing bounded delimited parser and
-copy/readback boundary and never launches a compiler or external application.
+The native apply command uses the bounded MoonLeaf delimited parser and
+a second reader for the serialized copy.
 
 This adds a human-editable round trip to existing manual typed corrections,
 read-only reconciliation and policy-driven pseudonymization. It does not add
@@ -162,11 +162,10 @@ memory. This is a small reviewed-export workflow, with no performance or hostile
 input SLA.
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p review_sheet_test.py -v
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p pseudonymize_test.py -v
+moon test --target native tools
 ```
 
-R480 adds 11 focused Python tests. They exercise real export/propose/apply CLI
+Historical R480 evidence covered real export/propose/apply CLI
 processes, independent CSV readback and a separate simple recipe consumer,
 reordered review rows/columns, exact composite IDs, Unicode TSV, empty/multiline
 values, unchanged private columns, source conflicts, frozen proposals, destination
@@ -174,10 +173,10 @@ conflicts, failed-readback retry and the actual changed-cell budget. The six
 synthetic kit files reproduce the complete value transformation. The 12 existing
 pseudonymization checks cover the reused parser and host boundary.
 
-These tests do not execute the full MoonBit correction command or document-session
+The earlier checks did not execute the full MoonBit correction command or document-session
 API, native/browser/Office UI, rendering, XLSX output or MoonDesk/MoonProj linkage.
-The published recipe shape is source-inspected and independently consumed in
-Python. This round makes no new compiled-core compatibility claim. PRD W04/B08
+The earlier tests inspected the recipe shape and independently consumed it in
+the original host. PRD W04/B08
 and W06/R02 motivate literal delimited editing and a reviewable fresh copy, while
 B12 leaves host authority explicit. The full reviewed-client-copy journey remains
 unqualified. R50 is the last fully verified cumulative baseline. R51–55 remain

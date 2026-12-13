@@ -140,11 +140,11 @@ is asserted.
 ```
 moon test jsontable --target js
 moon test jsontable --target native
-MOONLEAF_BUILD_ROOT=/absolute/build-root python3 tests/xml_records_cli_test.py
+moon run --target native tests/journeys -- /absolute/build-root /absolute/fresh-evidence xml_records_cli_test
 ```
 
-The Python standard-library product tests independently read CSV/JSON and
-ZIP/worksheet XML, then reopen XLSX through the existing compiled preview CLI.
+The captured controls independently checked CSV, JSON and
+ZIP and worksheet XML. The replay also exercises the compiled preview CLI.
 Library tests exercise namespace scope, missing/empty cells, exact IDs,
 entity/Unicode text, repeat policies, lookup/summary reuse, invalid XML, bounds,
 and existing CSV/XLSX readers. They use synthetic data only.

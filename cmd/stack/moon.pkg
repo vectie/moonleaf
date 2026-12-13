@@ -1,4 +1,5 @@
 import {
+  "vectie/moonleaf/cmd/host",
   "moonbitlang/core/env",
   "vectie/moonleaf/jsontable",
 }

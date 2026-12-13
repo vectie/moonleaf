@@ -139,9 +139,8 @@ files at most 64 KiB. Package entries at most 8 MiB compressed/uncompressed and
 No streaming or performance SLA is claimed.
 
 `jsontable/pptx_test.mbt` tests focused library behavior on JS/native.
-`tests/pptx_table_cli.py /absolute/build /fresh/evidence` invokes the real Node
-CLI and independently inspects retained python-pptx 1.0.2-produced source XML,
-relationship order and CSV/JSON/XLSX results. The synthetic business data and
-producer generator are committed. Tests use the retained bytes without requiring
-python-pptx installation or regeneration. No PowerPoint visual rendering,
+The [MoonBit replay](../tests/journeys/README.md) suite `pptx_table_cli` runs
+the Node CLI against the retained python-pptx 1.0.2 fixture. Its checks use
+reference results validated independently against the source XML, relationship
+order and CSV/JSON/XLSX outputs. No PowerPoint visual rendering,
 production host behavior or cumulative historical runtime qualification is claimed.

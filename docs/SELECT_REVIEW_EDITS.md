@@ -12,15 +12,15 @@ approver, grant permission, record customer acceptance or manage collaboration.
 
 ## Reproduce the complete workflow
 
-Run from a MoonLeaf checkout with Python 3.10+, using only the standard library.
+Run from a MoonLeaf checkout with the MoonBit toolchain installed.
 Replace `/fresh` with an existing directory. Every output directory or copy must
 be new. The source and samples are synthetic.
 
 ```sh
-python3 tools/review_sheet.py export csv kit/review-sheet/source.csv kit/review-sheet/selection.json /fresh/review
+moon run --target native tools -- review_sheet export csv kit/review-sheet/source.csv kit/review-sheet/selection.json /fresh/review
 cp kit/review-sheet/edited.csv /fresh/review/editable.csv
-python3 tools/review_sheet.py propose kit/review-sheet/source.csv /fresh/review /fresh/proposal
-python3 tools/review_selection.py export kit/review-sheet/source.csv /fresh/proposal /fresh/choices
+moon run --target native tools -- review_sheet propose kit/review-sheet/source.csv /fresh/review /fresh/proposal
+moon run --target native tools -- review_selection export kit/review-sheet/source.csv /fresh/proposal /fresh/choices
 ```
 
 Open `/fresh/choices/decisions.csv` in a text editor or import every column as text
@@ -37,13 +37,13 @@ other proposed status changes:
 
 ```sh
 cp kit/review-selection/decisions.csv /fresh/choices/decisions.csv
-python3 tools/review_selection.py select kit/review-sheet/source.csv /fresh/proposal /fresh/choices /fresh/selected
-python3 tools/review_sheet.py apply kit/review-sheet/source.csv /fresh/selected /fresh/selected-copy.csv
+moon run --target native tools -- review_selection select kit/review-sheet/source.csv /fresh/proposal /fresh/choices /fresh/selected
+moon run --target native tools -- review_sheet apply kit/review-sheet/source.csv /fresh/selected /fresh/selected-copy.csv
 ```
 
 The selected directory contains the existing `manifest.json`, `edited-sheet.txt`,
 `corrections.json`, and `plan.json`. It can be opened by the unchanged
-`review_sheet.py apply` command. `corrections.json` retains the exact existing
+`review_sheet apply` command. `corrections.json` retains the exact existing
 MoonLeaf typed-text recipe shape. There is no new apply format. The accepted
 changes retain parent order. Accepting every cell produces the original recipe
 and copy values. Rejected proposed values do not enter the copy.
@@ -100,19 +100,17 @@ This adds a deliberate accept/reject step without rewriting a JSON recipe or
 manually undoing a reviewer's other suggestions.
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'review_selection_test.py' -v
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'review_sheet_test.py' -v
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'pseudonymize_test.py' -v
+moon test --target native tools
 ```
 
-Nine focused tests exercise actual export/select/apply CLI processes, independent
+The earlier checks exercised actual export/select/apply CLI processes, independent
 CSV readback, accept-all/reject-all, same-row mixed choices, reordered choices,
 frozen selection reuse, changed input recovery, fresh-destination retry, and
 literal multiline TSV values with composite keys. Existing review-sheet and
 pseudonymization tests cover the unchanged application/parser boundary.
 
-This qualifies the bounded Python host adapter and text-value copy readback.
-No MoonBit command, document-session API, native app, browser, Office renderer,
+These historical results covered the former host and text-value readback.
+No document-session API, native app, browser, Office renderer,
 XLSX output, MoonDesk linkage or full reviewed-client-copy journey was run.
 Recipe compatibility is the existing source-inspected format, not a newly
 executed compiled-core claim. R50 remains the last fully verified cumulative

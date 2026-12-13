@@ -1,5 +1,21 @@
 # Handoff
 
+## Local review commands and test runners
+
+Run `moon run --target native tools -- review_sheet` with the subcommand and
+paths in [the review guide](../REVIEW_SHEETS.md). Selection, batch, merge,
+rebase and pseudonymization share the same native I/O and copy verification.
+A frozen v1 handoff can retain its original diagnostic text. Accept only the
+three exact historical notices and continue hashing the supplied manifest.
+
+Run [the command replay](../../tests/journeys/README.md) against generated JS
+from the same checkout. A workspace build inserts `vectie/moonleaf` after
+`js/debug/build` in its output path. A MoonBit growable Array is not a JavaScript
+argument array in the current ABI. The shared Node host passes FixedArray to
+the declarative Reflect.apply binding. Keep the original file descriptor for
+inspection and bounded reading. Reopen the destination separately for the
+post-write check. A failed readback leaves the new file unverified.
+
 ## MoonDesk preview contracts (2026-12-12)
 
 `@docx.display_document` projects the original OPC package into

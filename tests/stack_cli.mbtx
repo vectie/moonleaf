@@ -1,24 +1,43 @@
-///|
+----
 import {
   "moonbitlang/core/env",
   "moonbitlang/core/json",
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/async@0.22.4/shell",
+}
+----
+
+///|
+async fn invoke(args : Array[String], program~ : String = "node") -> String {
+  let result = @shell.Cmd(program, args).output(max_output_bytes=16000000)
+  let data : Json = {
+    "status": result.exit_code(),
+    "stdout": result.stdout(),
+    "stderr": result.stderr(),
+  }
+  data.stringify()
 }
 
 ///|
-extern "js" fn invoke(args : Array[String]) -> String =
-  #|args => { const r = require('node:child_process').spawnSync('node', args, {encoding:'utf8'}); return JSON.stringify({status:r.status, stdout:r.stdout, stderr:r.stderr}); }
+async fn save(path : String, value : String) -> Unit {
+  @fs.write_file(path, value)
+}
 
 ///|
-extern "js" fn save(path : String, value : String) -> Unit =
-  #|(path, value) => require('node:fs').writeFileSync(path,value)
+async fn export_binary(args : Array[String], path : String) -> Bool {
+  let result = @shell.Cmd("node", args).output(max_output_bytes=16000000)
+  guard result.exit_code() == 0 &&
+    result.stderr().is_empty() &&
+    result.stdout_bytes().has_prefix(b"PK") else {
+    return false
+  }
+  @fs.write_file(path, result.stdout_bytes())
+  true
+}
 
 ///|
-extern "js" fn xlsx(args : Array[String], path : String) -> Bool =
-  #|(args,path) => { const r=require('node:child_process').spawnSync('node',args); if(r.status!==0 || r.stdout[0]!==80 || r.stdout[1]!==75) return false; require('node:fs').writeFileSync(path,r.stdout); return true; }
-
-///|
-fn main raise {
-  let args = @env.args()
+async fn main {
+  let args = ["moon"] + @env.args()
   guard args.length() == 5 else {
     abort("stack_cli.mbtx CLI FIXTURE_DIR EVIDENCE_DIR")
   }
@@ -73,7 +92,7 @@ fn main raise {
   save(evidence + "/union.csv", csv_text)
   save(evidence + "/csv-report.json", csv_report)
   command[2] = "xlsx"
-  assert_true(xlsx(command, evidence + "/union.xlsx"))
+  assert_true(export_binary(command, evidence + "/union.xlsx"))
   command[1] = "strict"
   command[2] = "json"
   let refused = @json.parse(invoke(command)) catch { _ => abort("report") }

@@ -1,18 +1,22 @@
 ///|
-extern "js" fn read_file(path : String) -> FixedArray[Byte] =
-  #|path => { const fs = require('node:fs'); const fd = fs.openSync(path, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK); try { const s = fs.fstatSync(fd); if (!s.isFile() || s.size > 8388608) throw Error('Expected a regular file no larger than 8 MiB'); const b = fs.readFileSync(fd); if (b.length > 8388608) throw Error('File exceeds 8 MiB'); return Array.from(b); } finally { fs.closeSync(fd); } }
+fn read_file(path : String) -> FixedArray[Byte] {
+  @host.read_file(path)
+}
 
 ///|
-extern "js" fn write_bytes(bytes : FixedArray[Byte]) -> Unit =
-  #|bytes => require('node:fs').writeFileSync(1, Buffer.from(bytes))
+fn write_bytes(bytes : FixedArray[Byte]) -> Unit {
+  @host.write_bytes(bytes)
+}
 
 ///|
-extern "js" fn diagnostic(text : String) -> Unit =
-  #|text => console.error(text)
+fn diagnostic(text : String) -> Unit {
+  @host.diagnostic(text)
+}
 
 ///|
-extern "js" fn report_error(text : String) -> Unit =
-  #|text => { console.error(text); process.exitCode = 1; }
+fn report_error(text : String) -> Unit {
+  @host.report_error(text)
+}
 
 ///|
 fn read_text(path : String) -> String raise {

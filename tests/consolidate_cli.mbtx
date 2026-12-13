@@ -1,40 +1,70 @@
-///|
+----
 import {
   "moonbitlang/core/env",
   "moonbitlang/core/json",
+  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/async@0.22.4/shell",
+  "moonbitlang/x@0.5.5/crypto",
+}
+----
+
+///|
+async fn invoke(args : Array[String], program~ : String = "node") -> String {
+  let result = @shell.Cmd(program, args).output(max_output_bytes=16000000)
+  let data : Json = {
+    "status": result.exit_code(),
+    "stdout": result.stdout(),
+    "stderr": result.stderr(),
+  }
+  data.stringify()
 }
 
 ///|
-extern "js" fn invoke(program : String, args : Array[String]) -> String =
-  #|(program,args) => { const r = require('node:child_process').spawnSync(program,args,{encoding:'utf8',maxBuffer:16000000}); return JSON.stringify({status:r.status,stdout:r.stdout,stderr:r.stderr}); }
+async fn save(path : String, value : String) -> Unit {
+  @fs.write_file(path, value)
+}
 
 ///|
-extern "js" fn export_binary(args : Array[String], path : String) -> Bool =
-  #|(args,path) => { const r = require('node:child_process').spawnSync('node',args,{maxBuffer:16000000}); if(r.status!==0 || r.stderr.length || r.stdout[0]!==80 || r.stdout[1]!==75) return false; require('node:fs').writeFileSync(path,r.stdout); return true; }
+async fn export_binary(args : Array[String], path : String) -> Bool {
+  let result = @shell.Cmd("node", args).output(max_output_bytes=16000000)
+  guard result.exit_code() == 0 &&
+    result.stderr().is_empty() &&
+    result.stdout_bytes().has_prefix(b"PK") else {
+    return false
+  }
+  @fs.write_file(path, result.stdout_bytes())
+  true
+}
 
 ///|
-extern "js" fn save(path : String, text : String) -> Unit =
-  #|(path,text) => require('node:fs').writeFileSync(path,text)
+async fn mkdir(path : String) -> Unit {
+  @fs.mkdir(path, recursive=true)
+}
 
 ///|
-extern "js" fn mkdir(path : String) -> Unit =
-  #|path => require('node:fs').mkdirSync(path,{recursive:true})
+async fn digests(paths : Array[String]) -> Array[String] {
+  let values = []
+  for path in paths {
+    values.push(
+      @crypto.bytes_to_hex_string(@crypto.sha256(@fs.read_file(path).binary())),
+    )
+  }
+  values
+}
 
 ///|
-extern "js" fn digest(path : String) -> String =
-  #|path => require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(path)).digest('hex')
+async fn bad_utf8(path : String) -> Unit {
+  @fs.write_file(path, b"\xff\xfe")
+}
 
 ///|
-extern "js" fn bad_utf8(path : String) -> Unit =
-  #|path => require('node:fs').writeFileSync(path,Buffer.from([0xff,0xfe]))
+async fn oversize(path : String) -> Unit {
+  @fs.write_file(path, Bytes::make(8388609, b' '))
+}
 
 ///|
-extern "js" fn sparse_oversize(path : String) -> Unit =
-  #|path => { const fs=require('node:fs'); const fd=fs.openSync(path,'w'); try{fs.ftruncateSync(fd,8388609);}finally{fs.closeSync(fd);} }
-
-///|
-fn success(args : Array[String]) -> String raise {
-  let result = @json.parse(invoke("node", args))
+async fn success(args : Array[String]) -> String {
+  let result = @json.parse(invoke(args))
   guard result
     is {
       "status": Number(0, ..),
@@ -48,8 +78,8 @@ fn success(args : Array[String]) -> String raise {
 }
 
 ///|
-fn refuse(args : Array[String], path : String) -> Unit raise {
-  let result = @json.parse(invoke("node", args))
+async fn refuse(args : Array[String], path : String) -> Unit {
+  let result = @json.parse(invoke(args))
   guard result
     is {
       "status": Number(1, ..),
@@ -100,7 +130,7 @@ fn assert_preview(
 
 ///|
 fn object(row : Array[Json], columns : Array[String]) -> Json {
-  let fields : Map[String, Json] = {}
+  let fields : Map[String, Json] = Map([])
   for i, name in columns {
     fields[name] = row[i]
   }
@@ -112,7 +142,7 @@ fn delimited(
   rows : Array[Array[Json]],
   columns : Array[String],
   delimiter : String,
-  order : Array[Int],
+  order : Array[Int32],
 ) -> String {
   fn quote(text : String) -> String {
     "\"" + text.replace_all(old="\"", new="\"\"") + "\""
@@ -127,8 +157,8 @@ fn delimited(
 }
 
 ///|
-fn run() -> Unit raise {
-  let args = @env.args()
+async fn run() -> Unit {
+  let args = ["moon"] + @env.args()
   guard args.length() == 6 else {
     abort("consolidate_cli.mbtx CLI KIT_DIR PREVIEW_CLI EVIDENCE_DIR")
   }
@@ -164,25 +194,25 @@ fn run() -> Unit raise {
   ]
   save(
     inputs[0],
-    delimited(rows[0:4].to_array(), columns, ",", [0, 1, 2, 3, 4]),
+    delimited(rows[0:4].to_owned(), columns, ",", [0, 1, 2, 3, 4]),
   )
   save(
     inputs[1],
-    delimited(rows[4:7].to_array(), columns, "\t", [1, 0, 4, 3, 2]),
+    delimited(rows[4:7].to_owned(), columns, "\t", [1, 0, 4, 3, 2]),
   )
   save(
     inputs[2],
-    Json::array(rows[7:11].to_array().map(row => object(row, columns))).stringify(),
+    Json::array(rows[7:11].to_owned().map(row => object(row, columns))).stringify(),
   )
   save(
     inputs[3],
     rows[11:15]
-    .to_array()
+    .to_owned()
     .map(row => object(row, columns).stringify())
     .join("\n") +
     "\n",
   )
-  let before = inputs.map(digest)
+  let before = digests(inputs)
   let sources = [
     "north", "north", "north", "north", "south", "south", "south", "web", "web",
     "web", "web", "batch", "batch", "batch", "batch",
@@ -262,12 +292,17 @@ fn run() -> Unit raise {
       let reopened_xlsx = success([preview, prefix + ".xlsx"])
       assert_preview(reopened_xlsx, expected, true)
       save(prefix + "-xlsx-reopened.json", reopened_xlsx)
-      let archive = @json.parse(invoke("unzip", ["-t", prefix + ".xlsx"]))
+      let archive = @json.parse(
+        invoke(["-t", prefix + ".xlsx"], program="unzip"),
+      )
       guard archive is { "status": Number(0, ..), .. } else {
         fail("ZIP integrity failed")
       }
       let xml_result = @json.parse(
-        invoke("unzip", ["-p", prefix + ".xlsx", "xl/worksheets/sheet1.xml"]),
+        invoke(
+          ["-p", prefix + ".xlsx", "xl/worksheets/sheet1.xml"],
+          program="unzip",
+        ),
       )
       guard xml_result is { "status": Number(0, ..), "stdout": String(xml), .. } else {
         fail("XLSX sheet missing")
@@ -276,7 +311,7 @@ fn run() -> Unit raise {
       if retention == "first" || table == "report" {
         assert_true(
           xml.contains(
-            "t=\"inlineStr\" s=\"0\"><is><t xml:space=\"preserve\">=1+1</t>",
+            "s=\"0\" t=\"inlineStr\"><is><t xml:space=\"preserve\">=1+1</t>",
           ),
         )
       }
@@ -328,7 +363,7 @@ fn run() -> Unit raise {
   refuse(solo, evidence + "/report-collision.json")
   save(bad, "id\n" + Array::make(10001, "x\n").join(""))
   refuse(solo, evidence + "/row-bound.json")
-  sparse_oversize(bad)
+  oversize(bad)
   refuse(solo, evidence + "/file-bound.json")
   save(bad, "id,region\n001,北\n")
   command[16] = "csv"
@@ -346,7 +381,7 @@ fn run() -> Unit raise {
     ),
   )
   save(kit + "/union-kept.json", union.stringify())
-  assert_eq(inputs.map(digest), before)
+  assert_eq(digests(inputs), before)
   save(
     evidence + "/original-input-sha256.json",
     Json::array(before.map(Json::string)).stringify(),
@@ -357,7 +392,7 @@ fn run() -> Unit raise {
 }
 
 ///|
-fn main {
+async fn main {
   run() catch {
     error => {
       println("Verifier failed: \{Repr(error)}")

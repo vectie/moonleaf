@@ -136,10 +136,10 @@ export ceilings (100000 cells including generated header, 2000000 text units)
 may reject a larger valid import. Query projection/filtering can reduce it.
 
 `jsontable/docx_test.mbt` tests the focused API on JS/native. The executable
-`tests/docx_table_cli.py /absolute/build /fresh/evidence` uses a retained fixture
-from python-docx 1.2.0 and standard-library independent DOCX/XLSX ZIP/XML and CSV
-parsers to check actual exports, row mapping, digests, literal XLSX cells,
-refusals and failed-write retry. Its producer script is retained but is not a
-runtime/test dependency. These checks do not establish Microsoft Word visual
+[MoonBit replay](../tests/journeys/README.md) suite `docx_table_cli` uses a
+python-docx 1.2.0 fixture. Its retained export hashes come from independent
+DOCX/XLSX ZIP/XML and CSV checks of row mapping, literals, refusal paths and
+fresh-file retry. The replay requires MoonBit and Node. These checks do not
+establish Microsoft Word visual
 acceptance, full Office fidelity, MoonDesk UI integration, print readiness,
 customer acceptance or broader historical runtime qualification.

@@ -1,6 +1,7 @@
 supported_targets = "js"
 
 import {
+  "moonbit-community/rabbita/js",
   "vectie/moonleaf/image_preview",
 }
 

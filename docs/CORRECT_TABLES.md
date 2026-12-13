@@ -101,7 +101,8 @@ synchronization, customer acceptance and original-file overwrite are out of scop
 ```
 moon test jsontable --target js --frozen --strip -j 1 --target-dir /absolute/build
 flock /absolute/recovery/native-build.lock moon test jsontable --target native --frozen --strip -j 1 --target-dir /absolute/build
-moon run tests/correct_cli.mbtx --target js --frozen --strip -j 1 --target-dir /absolute/build -- /absolute/build/js/debug/build/cmd/correct/correct.js /absolute/build/js/debug/build/cmd/preview/preview.js /absolute/fresh-evidence
+moon build --target js --target-dir /absolute/build cmd/* tests/journeys/readback_fault
+moon run --target native tests/journeys -- /absolute/build /absolute/fresh-evidence correct_cli
 ```
 
 Eight new functional tests exercise typed batch semantics, exact composite keys,

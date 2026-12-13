@@ -1,0 +1,8 @@
+import {
+  "moonbit-community/rabbita/js",
+  "moonbitlang/core/env",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/x/crypto",
+}
+
+supported_targets = "js"

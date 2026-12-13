@@ -99,7 +99,7 @@ Header-only CSV/TSV is supported. JSON `[]` has no schema and is refused by stac
 ```
 moon test jsontable --target js --frozen --strip -j 1 --target-dir /absolute/external-build
 moon test jsontable --target native --frozen --strip -j 1 --target-dir /absolute/external-build
-moon run tests/consolidate_cli.mbtx --target js --frozen --strip -j 1 --target-dir /absolute/external-build -- /absolute/external-build/js/debug/build/cmd/consolidate/consolidate.js /absolute/fresh-synthetic-kit /absolute/external-build/js/debug/build/cmd/preview/preview.js /absolute/fresh-evidence
+moon run tests/consolidate_cli.mbtx --target native --frozen --strip -j 1 --target-dir /absolute/external-build -- /absolute/external-build/js/debug/build/vectie/moonleaf/cmd/consolidate/consolidate.js /absolute/fresh-synthetic-kit /absolute/external-build/js/debug/build/vectie/moonleaf/cmd/preview/preview.js /absolute/fresh-evidence
 ```
 
 Use private HOME/XDG, `MOON_DEP_CACHE=off`, `MOON_BUILD_CACHE=off`. Serialize native

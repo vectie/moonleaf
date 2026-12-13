@@ -1,0 +1,11 @@
+import {
+  "vectie/moonleaf/cmd/host",
+  "moonbitlang/core/json",
+  "moonbitlang/core/env",
+  "moonbitlang/core/encoding/utf8",
+  "vectie/moonleaf",
+  "vectie/moonleaf/opc",
+  "vectie/moonleaf/xlsx",
+}
+
+supported_targets = "js"

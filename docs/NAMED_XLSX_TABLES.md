@@ -134,6 +134,7 @@ No providers, external relationships, macros or live refresh are executed.
 Focused MoonBit tests exercise definition resolution, data selection, totals,
 headerless/empty cases, immutable source and meaningful refusals. Actual Node
 commands verify query outputs, source-row provenance, typed XLSX literals and
-fresh destinations. Python csv/JSON/XML and openpyxl independently read output
-values and definitions. No native Office UI, graphical fidelity, host integration,
+fresh destinations. The [MoonBit replay](../tests/journeys/README.md) suite
+`xlsx_named_cli` uses reference values independently checked by CSV/JSON/XML
+readers and openpyxl. No native Office UI, graphical fidelity, host integration,
 print readiness, delivery or customer acceptance is claimed.

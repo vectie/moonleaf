@@ -5,7 +5,7 @@ larger CSV/TSV export. Reviewers see the exact stable keys, explanatory context
 such as a customer or product name, and the columns they may change. They do not
 need the other records or internal fields to correct their assignment.
 
-This extends the existing `tools/review_sheet.py` host workflow with
+This extends the existing `review_sheet` host workflow with
 `batch-export` and `batch-propose`. Ordinary review-sheet export selects columns
 but includes every row and has no read-only context columns. A batch selects
 rows as well. Returned edits become an ordinary source-bound proposal, so the
@@ -14,11 +14,11 @@ new application semantics.
 
 ## Complete local example
 
-Run from the repository root with Python 3. No dependencies or Moon compilation
-are required. Use fresh paths for every output directory and final copy.
+Run from the MoonLeaf root with the MoonBit toolchain installed.
+Use fresh paths for every output directory and final copy.
 
 ```sh
-python3 -B tools/review_sheet.py batch-export csv \
+moon run --target native tools -- review_sheet batch-export csv \
   docs/samples/review-batches/source.csv \
   docs/samples/review-batches/selection.json /fresh/path/assigned-review
 ```
@@ -55,7 +55,7 @@ reordering is allowed, as demonstrated by the checked-in `reviewed.csv`:
 ```sh
 # In this synthetic demonstration, replace the editable sheet with reviewed data.
 cp docs/samples/review-batches/reviewed.csv /fresh/path/assigned-review/editable.csv
-python3 -B tools/review_sheet.py batch-propose \
+moon run --target native tools -- review_sheet batch-propose \
   docs/samples/review-batches/source.csv /fresh/path/assigned-review \
   /fresh/path/private-proposal
 ```
@@ -67,7 +67,7 @@ the reviewed batch and ordinary full-row working data, so subsequent edits to
 the original batch do not change this proposal.
 
 ```sh
-python3 -B tools/review_sheet.py apply \
+moon run --target native tools -- review_sheet apply \
   docs/samples/review-batches/source.csv /fresh/path/private-proposal \
   /fresh/path/corrected.csv
 ```
@@ -137,11 +137,10 @@ provide filesystem locking or authenticated reviewer identity.
 ## Evidence and boundaries
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'review*_test.py' -v
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'pseudonymize_test.py' -v
+moon test --target native tools
 ```
 
-R556 adds focused Python functional cases for real CLI export/propose/apply,
+Historical R556 checks covered real CLI export/propose/apply,
 absence of unselected source values in exported files, immutable context with
 recovery, exact composite keys, reordered Unicode/multiline TSV, frozen
 proposals, independent recipe consumption and CSV readback, merge/selection/
@@ -154,8 +153,8 @@ review removes the need to reveal a whole dataset or permit editing explanatory
 context merely to collect a small correction. It does not complete the full
 MoonDesk-to-MoonProj reviewed-client-copy journey.
 
-No type inference, formula calculation, rendering, Office application, native
-build, document-session, MoonDesk/MoonProj linkage or provider/hardware execution
+No type inference, formula calculation, rendering, Office application,
+document-session, MoonDesk/MoonProj linkage or provider/hardware execution
 is qualified by these tests. Formula-looking strings may execute in an external
 spreadsheet app. Local hashes and review files do not establish authorization,
 customer acceptance, delivery or payment. R50 remains the last fully verified
